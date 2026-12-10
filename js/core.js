@@ -16,6 +16,7 @@ export const defaultConversionSettings = {
     mathFont : true,
     mathMode : true,
     adjustSpaces : true,
+    adjustFormatting : false,
     customCommands : []   // Array of {type, newInput, output}, as built in the settings box
 };
 let settings = {...defaultConversionSettings};
@@ -30,6 +31,12 @@ const errSymbol = "\u{1D41E}\u0353\u{1D42B}\u0353\u{1D42B}";  // bold "err" with
 // can produce, so the output shows the command (or the character) rather than errSymbol
 // The marks are removed by convert(), just before the text is given back to the interface
 const failureMark = "\uE000";  // Private use area
+
+// A line break MatTalX wrote itself, as against one the user typed. '\\', '\[', '\]',
+// '\vskip' and the matrices all break a line on purpose, and the spaces around a break of
+// theirs belong to the break rather than to either line. Kept apart from '\u000A' until
+// the text is finished, because the two are not the same thing
+const lineBreak = "\uE001";  // Private use area, like the mark above
 const failureCode = failureMark.charCodeAt(0);
 
 // Says if a value is a piece of text that couldn't be converted
@@ -86,6 +93,10 @@ const characters = "AÀÂBCÇDEÉÈËÊFGHIJKLMNOÔÖPQRSTUÙÛVWXYZaàâbcçde�
                    "ΑαΒβΓγδΖζΗηθϑΙιΚκϰΛλΜμΝνξΟοΠπϖΡρϱΣσςΤτΥυϕφΧχΨψΩω" + 
                    "𝝖𝝰𝝗𝝱𝝘𝝲𝛅𝝛𝝵𝝜𝝶𝛉𝛝𝝞𝛊𝝟𝝹𝞌𝝠𝝺𝝡𝝻𝝢𝝼𝝽𝝤𝝾𝝥𝝿𝞏𝝦𝞀𝞎𝝨𝞂𝞁𝝩𝞃𝝪𝞄𝞍𝞅𝝬𝞆𝝭𝞇𝝮𝞈" +
                    "ℾℽℿℼ⅀" + 
+                   "𝚤𝚥ıȷ" +  // The dotless pair, in both fonts
+                   "𝛩𝛯𝛷𝛺" +  // The four capitals the math font had no form of until now
+                   "𝝙𝝚𝝝𝝣𝝫" +  // The sans-serif bold capitals the row above it was missing
+                   "𝜣𝜩𝜱𝜴𝝈" +  // The bold italic letters '\mathbf' gives that those rows were missing too
                    ")]}⦆⟧⦄";  // Only right parentheses, since the algorithm to adjust spaces only looks at the previous symbol
 
 /** Functions (as const) **/
@@ -372,7 +383,7 @@ const mathbf = (arg, initialCommand) => {
         "𝛽" : "\u{1D737}",
         "𝛤" : "\u{1D71E}",
         "𝛾" : "\u{1D738}",
-        "Δ" : "\u{1D6AB}",
+        "Δ" : "\u{1D759}",
         "𝛥" : "\u{1D71F}",
         "𝛿" : "\u{1D739}",
         "𝛦" : "\u{1D720}",
@@ -382,7 +393,8 @@ const mathbf = (arg, initialCommand) => {
         "𝜁" : "\u{1D73B}",
         "𝛨" : "\u{1D722}",
         "𝜂" : "\u{1D73C}",
-        "Θ" : "\u{1D6BD}",
+        "Θ" : "\u{1D75D}",
+        "𝛩" : "\u{1D723}",
         "𝜃" : "\u{1D73D}",
         "𝜗" : "\u{1D751}",
         "𝛪" : "\u{1D724}",
@@ -396,7 +408,8 @@ const mathbf = (arg, initialCommand) => {
         "𝜇" : "\u{1D741}",
         "𝛮" : "\u{1D728}",
         "𝜈" : "\u{1D742}",
-        "Ξ" : "\u{1D6B5}",
+        "Ξ" : "\u{1D763}",
+        "𝛯" : "\u{1D729}",
         "𝜉" : "\u{1D743}",
         "𝛰" : "\u{1D72A}",
         "𝜊" : "\u{1D744}",
@@ -413,14 +426,15 @@ const mathbf = (arg, initialCommand) => {
         "𝜏" : "\u{1D749}",
         "𝛶" : "\u{1D730}",
         "𝜐" : "\u{1D74A}",
-        "Φ" : "\u{1D6BD}",
+        "Φ" : "\u{1D76B}",
+        "𝛷" : "\u{1D731}",
         "𝜙" : "\u{1D753}",
         "𝜑" : "\u{1D74B}",
         "𝛸" : "\u{1D732}",
         "𝜒" : "\u{1D74C}",
         "𝛹" : "\u{1D733}",
         "𝜓" : "\u{1D74D}",
-        "Ω" : "\u{1D6C0}",
+        "Ω" : "\u{1D76E}",
         "𝜔" : "\u{1D74E}",
 
         "Α" : "\u{1D756}",
@@ -471,6 +485,7 @@ const mathbf = (arg, initialCommand) => {
         "Ψ" : "\u{1D76D}",
         "ψ" : "\u{1D787}",
         "Ω" : "\u{1D76E}",
+        "𝛺" : "\u{1D734}",
         "ω" : "\u{1D788}",
 
         // mathcal
@@ -2289,7 +2304,7 @@ const vskip = (arg, initialCommand) => {
         skips.push(mistakes(initialCommand + "{" + num + "}", undefined, "Argument must be a number", initialCommand + "{" + num + "}"));
     } else {
         for (let i=0; i<parseInt(num); i++) {
-            skips.push("\u000A");
+            skips.push(lineBreak);
         };
     };
     return skips.concat(extraArgs(arg.slice(1), initialCommand));
@@ -2364,6 +2379,48 @@ const sqrt = (arg, initialCommand) => {
     }
 };
 
+// A fraction written on one line needs brackets around its parts, not around the whole of
+// it: '\frac{a+b}{c}' is '(a+b)/c', and '(a+b/c)' is a different number. Which part needs
+// them is a different question above and below the slash, because a slash and an implied
+// product bind equally and are read left to right, so 'ab/c' already means '(ab)/c' while
+// 'a/bc' does not mean 'a/(bc)'
+
+// What counts as a symbol of its own: not a mark riding on the one before it, not a space
+const standsAlone = (token) => {
+    return (!attachedMarks.has(token)) && (token.trim() !== "") &&
+           (!/^[\u2710\u270E]+$/.test(token));
+};
+
+// A command that comes out as a word, like '\sin' or '\log'. Left bare above a slash it
+// would read as though the slash were inside its argument, as in 'sin x/2'
+const isWord = (token) => {
+    return Array.from(token.replace(/[\p{Mn}\p{Me}\u2710\u270E]/gu, "")).length > 1;
+};
+
+// A space somebody asked for. The arithmetic would not need brackets around 'a b', since
+// two things side by side are a product either way, but the gap pulls them apart on the
+// page and leaves the slash looking as though it belonged to the second one alone
+const isSpacing = (token) => {
+    return /^[\u2710\u270E]+$/.test(token);
+};
+
+// Above the slash, brackets only against what binds looser than a product: a sign, a sum,
+// a relation, a word, another slash
+const bracketAbove = (tokens) => {
+    return tokens.some((token) => (looseOperators.has(token)) || (isWord(token)) || (isSpacing(token)));
+};
+
+// Below the slash, brackets around anything longer than a single symbol
+const bracketBelow = (tokens) => {
+    return tokens.filter(standsAlone).length > 1;
+};
+
+// One side of the slash, with brackets if it needs them
+const fracSide = (tokens, needed, written) => {
+    const text = addSymbolArray(tokens, written);
+    return (needed) ? "(" + text + ")" : text;
+};
+
 const frac = (arg, initialCommand) => {
     // Used to make a fraction
     // If a character doesn't exist in superscript or subscript, it outputs the fraction in the format f(x)/g(x)
@@ -2377,18 +2434,11 @@ const frac = (arg, initialCommand) => {
     if ((!hasFailure(output)) && (output.filter(e => accents[e] !== undefined).length === 0)) {
         return output.concat(extraArgs(arg.slice(2), initialCommand));
     } else {
-        // TODO: Why???
-        if (argsText(arg).includes(spacesChar.add)) {
-            const spaces = arg.filter(c => {return c.includes(spacesChar.add)});
-            for (let i in spaces) {
-                mistakes(initialCommand + "{" + argsText(arg) + "}", undefined, spaces[i]);
-            };
-        };
-        output = ["(", 
-                  addSymbolArray(arg[0], "\\frac{" + arg[0].join("") + "}" + "{" + arg[1].join("") + "}"), 
-                  "/", 
-                  addSymbolArray(arg[1], "\\frac{" + arg[0].join("") + "}" + "{" + arg[1].join("") + "}"),
-                   ")"];
+        // The name of the command as the user wrote it, for anything it has to report
+        const written = initialCommand + "{" + arg[0].join("") + "}{" + arg[1].join("") + "}";
+        output = [fracSide(arg[0], bracketAbove(arg[0]), written),
+                  "/",
+                  fracSide(arg[1], bracketBelow(arg[1]), written)];
         return output.concat(extraArgs(arg.slice(2), initialCommand));
     };
 };
@@ -2460,6 +2510,9 @@ const tilde = (arg, initialCommand) => {if ((arg == "\u27F6") || (arg == "\u219
 const dot = (arg, initialCommand) => {if ((arg == "=") || (arg == "\u003D")) {return ["\u2250"]} else if (arg == "\u2261") {return ["\u2A67"]} else {return combineSymbols(arg, initialCommand, "\u0307")}};
 
 const ddot = (arg, initialCommand) => {return combineSymbols(arg, initialCommand, "\u0308")};
+const dddot = (arg, initialCommand) => {return combineSymbols(arg, initialCommand, "\u20DB")};
+const ddddot = (arg, initialCommand) => {return combineSymbols(arg, initialCommand, "\u20DC")};
+const overleftarrow = (arg, initialCommand) => {return combineSymbols(arg, initialCommand, "\u20D6")};
 
 const underarrow = (arg, initialCommand) => {return combineSymbols(arg, initialCommand, "\u0362", "\u0362")};
 
@@ -2633,7 +2686,7 @@ const mathDictionary = {
     "\\boxminus" : "\u229F",
     "\\boxtimes" : "\u22A0",
     "\\boxdot" : "\u22A1",
-    "\\amalg" : "\u2210",
+    "\\amalg" : "\u2A3F",  // U+2210, which this gave until now, is '\coprod'
     "\\tprime" : "\u2034",
     "\\lthree" : "\u22CB",
     "\\rthree" : "\u22CC",
@@ -2651,6 +2704,50 @@ const mathDictionary = {
     "\\divideontimes" : "\u22C7",
     "\\smashtimes" : "\u2A33",
     "\\fracline" : "\u2215",  // Better suited for superscript over subscript
+
+    // The large (n-ary) operators LaTeX writes with a 'big' name. '\bigoplus',
+    // '\bigotimes' and '\bigodot' are above, with the circled binaries they belong to
+    "\\bigcap" : "\u22C2",
+    "\\bigcup" : "\u22C3",
+    "\\bigvee" : "\u22C1",
+    "\\bigwedge" : "\u22C0",
+    "\\bigsqcup" : "\u2A06",
+    "\\bigsqcap" : "\u2A05",
+    "\\biguplus" : "\u2A04",
+    "\\bigtimes" : "\u2A09",
+    "\\coprod" : "\u2210",  // the character '\amalg' gave until now
+    "\\Join" : "\u2A1D",  // likewise for '\bowtie'
+
+    // An operator's name, written upright the way LaTeX writes it. The ones that are
+    // two words apart keep the space between them, which is why they are built rather
+    // than written out: an ordinary space here would be counted like any other
+    "\\exp" : "exp",
+    "\\sinh" : "sinh",
+    "\\cosh" : "cosh",
+    "\\tanh" : "tanh",
+    "\\coth" : "coth",
+    "\\sup" : "sup",
+    "\\inf" : "inf",
+    "\\limsup" : "lim"+spacesChar.add+"sup",
+    "\\liminf" : "lim"+spacesChar.add+"inf",
+    "\\injlim" : "inj"+spacesChar.add+"lim",
+    "\\projlim" : "proj"+spacesChar.add+"lim",
+    "\\gcd" : "gcd",
+    "\\deg" : "deg",
+    "\\dim" : "dim",
+    "\\ker" : "ker",
+    "\\hom" : "hom",
+    "\\arg" : "arg",
+    "\\Pr" : "Pr",
+
+    // The AMS binary operators
+    "\\dotplus" : "\u2214",
+    "\\intercal" : "\u22BA",
+    "\\circledcirc" : "\u229A",
+    "\\circleddash" : "\u229D",
+    "\\doublebarwedge" : "\u2A5E",
+    "\\cupdot" : "\u228D",
+    "\\cupleftarrow" : "\u228C",  // a multiset union
 
     // Relations
     "\\forall" : "\u2200",
@@ -2742,7 +2839,7 @@ const mathDictionary = {
     "\\nmid" : "\u2224",
     "\\asymp" : "\u224D",
     "\\neg" : "\u00AC",
-    "\\bowtie" : "\u2A1D",
+    "\\bowtie" : "\u22C8",  // U+2A1D, which this gave until now, is '\Join'
     "\\vdash" : "\u22A2",
     "\\nvdash" : "\u22AC",
     "\\dashv" : "\u22A3",
@@ -2786,6 +2883,63 @@ const mathDictionary = {
     "\\curl" : "curl",
     "\\ratio" : "\u2236",  // Same as ":", except with "!chem"
 
+    // The AMS relations. The negated and the slanted members of these families are
+    // above; these are the plain ones
+    "\\leqq" : "\u2266",
+    "\\geqq" : "\u2267",
+    "\\lesssim" : "\u2272",
+    "\\gtrsim" : "\u2273",
+    "\\lessapprox" : "\u2A85",
+    "\\gtrapprox" : "\u2A86",
+    "\\lessgtr" : "\u2276",
+    "\\gtrless" : "\u2277",
+    "\\lessdot" : "\u22D6",
+    "\\gtrdot" : "\u22D7",
+    "\\lesseqgtr" : "\u22DA",
+    "\\gtreqless" : "\u22DB",
+    "\\lesseqqgtr" : "\u2A8B",
+    "\\gtreqqless" : "\u2A8C",
+    "\\eqslantless" : "\u2A95",
+    "\\eqslantgtr" : "\u2A96",
+    "\\eqless" : "\u22DC",
+    "\\eqgtr" : "\u22DD",
+    "\\precsim" : "\u227E",
+    "\\succsim" : "\u227F",
+    "\\precapprox" : "\u2AB7",
+    "\\succapprox" : "\u2AB8",
+    "\\curlyeqprec" : "\u22DE",
+    "\\curlyeqsucc" : "\u22DF",
+    "\\subseteqq" : "\u2AC5",
+    "\\supseteqq" : "\u2AC6",
+    "\\subsetneq" : "\u228A",
+    "\\supsetneq" : "\u228B",
+    "\\subsetneqq" : "\u2ACB",
+    "\\supsetneqq" : "\u2ACC",
+    "\\approxeq" : "\u224A",
+    "\\eqsim" : "\u2242",
+    "\\backsimeq" : "\u22CD",
+    "\\Bumpeq" : "\u224E",
+    "\\bumpeq" : "\u224F",
+    "\\Doteq" : "\u2251",
+    "\\risingdotseq" : "\u2253",
+    "\\fallingdotseq" : "\u2252",
+    "\\circeq" : "\u2257",
+    "\\eqcirc" : "\u2256",
+    "\\Vvdash" : "\u22AA",
+    "\\nequiv" : "\u2262",
+    "\\napprox" : "\u2249",
+    "\\nasymp" : "\u226D",
+    "\\nsqsubseteq" : "\u22E2",
+    "\\nsqsupseteq" : "\u22E3",
+    "\\sqsubsetneq" : "\u22E4",
+    "\\sqsupsetneq" : "\u22E5",
+    "\\nlesssim" : "\u2274",
+    "\\ngtrsim" : "\u2275",
+    "\\nlessgtr" : "\u2278",
+    "\\ngtrless" : "\u2279",
+    "\\equalparallel" : "\u22D5",
+    "\\shortmid" : "\u2223",  // '\mid' gives the ordinary bar a keyboard has
+
     // Arrows
     "\\Rightarrow" : "\u21D2",
     "\\Leftarrow" : "\u21D0",
@@ -2812,7 +2966,7 @@ const mathDictionary = {
     "\\Longrightarrow" : "\u27F9",
     "\\Leftrightarrow" : "\u21D4",
     "\\iff" : "\u27FA",
-    "\\mapsto" : "\u27FC",
+    "\\mapsto" : "\u21A6",  // U+27FC, which this gave until now, is '\longmapsto'
     "\\rightleftharpoons" : "\u21CC",
     "\\leftrightharpoons" : "\u21CB",
     "\\rightharpoonup" : "\u21C0",
@@ -2871,6 +3025,9 @@ const mathDictionary = {
     "\\tildebelowarrow" : "\u2974",
     "\\equalabovearrow" : "\u2971",
 
+    // '\mapsto' gave this one until now, which is the long arrow LaTeX calls '\longmapsto'
+    "\\longmapsto" : "\u27FC",
+
     // Hebrew alphabet
     "\\aleph" : "\u2135",
     "\\beth" : "\u2136",
@@ -2928,6 +3085,12 @@ const mathDictionary = {
     "\\check" : caron,
     "\\breve" : breve,
     "\\bar" : bar,
+
+    // The dots above a letter that stand for a third and a fourth derivative, and the
+    // arrow over a vector written leftwards
+    "\\dddot" : dddot,
+    "\\ddddot" : ddddot,
+    "\\overleftarrow" : overleftarrow,
 
     // Chess
     "\\wking" : "\u2654",
@@ -3031,19 +3194,19 @@ const mathDictionary = {
     // Matrix
     "\\matrix" : matrix,
     "\\id1" : "["+spacesChar.add+"1"+spacesChar.add+"]",
-    "\\id2" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A4 \u000A \u23A3"+
+    "\\id2" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A4"+lineBreak+"\u23A3"+
               spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"\u23A6",
-    "\\id3" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A4 \u000A \u23A2"+
-              spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A5 \u000A \u23A3"+
+    "\\id3" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A4"+lineBreak+"\u23A2"+
+              spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A5"+lineBreak+"\u23A3"+
               spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"\u23A6",
-    "\\id4" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A4 \u000A \u23A2"+
-              spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A5 \u000A \u23A2"+spacesChar.add+
-              "0"+spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A5 \u000A \u23A3"+spacesChar.add+"0"+spacesChar.add+
+    "\\id4" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A4"+lineBreak+"\u23A2"+
+              spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u23A5"+lineBreak+"\u23A2"+spacesChar.add+
+              "0"+spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u23A5"+lineBreak+"\u23A3"+spacesChar.add+"0"+spacesChar.add+
               "0"+spacesChar.add+"0"+spacesChar.add+"1"+spacesChar.add+"\u23A6",
-    "\\idn" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u22EF"+spacesChar.add+"0"+spacesChar.add+"\u23A4 \u000A \u23A2"+spacesChar.add+
-              "0"+spacesChar.add+"1"+spacesChar.add+"\u22EF"+spacesChar.add+"0"+spacesChar.add+"\u23A5 \u000A \u23A2"+spacesChar.add+"\u22EE"+
+    "\\idn" : "\u23A1"+spacesChar.add+"1"+spacesChar.add+"0"+spacesChar.add+"\u22EF"+spacesChar.add+"0"+spacesChar.add+"\u23A4"+lineBreak+"\u23A2"+spacesChar.add+
+              "0"+spacesChar.add+"1"+spacesChar.add+"\u22EF"+spacesChar.add+"0"+spacesChar.add+"\u23A5"+lineBreak+"\u23A2"+spacesChar.add+"\u22EE"+
               spacesChar.add+"\u22EE"+spacesChar.add+"\u22F1"+spacesChar.add+"\u22EE"+spacesChar.add+
-              "\u23A5 \u000A \u23A3"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u22EF"+spacesChar.add+"1"+spacesChar.add+"\u23A6",
+              "\u23A5"+lineBreak+"\u23A3"+spacesChar.add+"0"+spacesChar.add+"0"+spacesChar.add+"\u22EF"+spacesChar.add+"1"+spacesChar.add+"\u23A6",
     // To build your own
     "\\mlceil" : "\u23A1",
     "\\mrceil" : "\u23A4",
@@ -3177,6 +3340,124 @@ const mathDictionary = {
     "\\femalefemale" : "\u26A2",
     "\\femalemale" : "\u26A4",
     "\\" : "\\",
+    // Shapes, and the symbols LaTeX counts as ordinary ones
+    "\\triangle" : "\u25B3",
+    "\\bigtriangleup" : "\u25B3",
+    "\\bigtriangledown" : "\u25BD",
+    "\\vartriangle" : "\u25B5",
+    "\\triangledown" : "\u25BF",
+    "\\blacktriangle" : "\u25B4",
+    "\\blacktriangledown" : "\u25BE",
+    "\\blacktriangleleft" : "\u25C0",
+    "\\blacktriangleright" : "\u25B6",
+    "\\bigcirc" : "\u25EF",
+    "\\lozenge" : "\u25CA",
+    "\\blacklozenge" : "\u29EB",
+    "\\Diamond" : "\u25C7",
+    "\\bigstar" : "\u2605",
+    "\\checkmark" : "\u2713",
+    "\\maltese" : "\u2720",
+    "\\circledS" : "\u24C8",
+    "\\complement" : "\u2201",
+    "\\diagup" : "\u2571",
+    "\\diagdown" : "\u2572",
+    "\\Finv" : "\u2132",
+    "\\Game" : "\u2141",
+    "\\eth" : "\u00F0",
+    "\\digamma" : "\u03DD",
+    "\\backprime" : "\u2035",
+    "\\ulcorner" : "\u231C",
+    "\\urcorner" : "\u231D",
+    "\\llcorner" : "\u231E",
+    "\\lrcorner" : "\u231F",
+    "\\Re" : "\u211C",  // MatTalX already had '\im' for the other one
+
+    // Delimiters, and the braces and parentheses LaTeX draws over or under a run of
+    // symbols. Unicode has no combining form of those, so each one is a symbol of its
+    // own rather than something that can be put above a letter
+    "\\vert" : "|",
+    "\\Vert" : "\u2016",
+    "\\|" : "\u2016",
+    "\\lbrace" : "{",
+    "\\rbrace" : "}",
+    "\\lgroup" : "\u27EE",
+    "\\rgroup" : "\u27EF",
+    "\\lmoustache" : "\u23B0",
+    "\\rmoustache" : "\u23B1",
+    "\\overbrace" : "\u23DE",
+    "\\underbrace" : "\u23DF",
+    "\\overparen" : "\u23DC",
+    "\\underparen" : "\u23DD",
+    "\\overbracket" : "\u23B4",
+    "\\underbracket" : "\u23B5",
+
+    // The name LaTeX gives a symbol MatTalX already writes under another one. Nothing
+    // new comes out of these: they are here so that a text written the LaTeX way
+    // converts, and the name beside each one is where to look for the rest of its family
+    "\\le" : "\u2264",  // '\leq'
+    "\\ge" : "\u2265",  // '\geq'
+    "\\ne" : "\u2260",  // '\neq'
+    "\\gets" : "\u2190",  // '\leftarrow'
+    "\\owns" : "\u220B",  // '\ni'
+    "\\lnot" : "\u00AC",  // '\neg'
+    "\\Im" : "\u2111",  // '\im'
+    "\\hslash" : "\u210F",  // '\hbar'
+    "\\varnothing" : "\u2205",  // '\emptyset'
+    "\\surd" : "\u221A",  // '\sqrt2'
+    "\\smallsetminus" : "\u2216",  // '\setminus'
+    "\\spadesuit" : "\u2660",  // '\bspade'
+    "\\heartsuit" : "\u2661",  // '\wheart'
+    "\\diamondsuit" : "\u2662",  // '\wdiamond'
+    "\\clubsuit" : "\u2663",  // '\bclub'
+    "\\circledast" : "\u229B",  // '\oast'
+    "\\leftthreetimes" : "\u22CB",  // '\lthree'
+    "\\rightthreetimes" : "\u22CC",  // '\rthree'
+    "\\preccurlyeq" : "\u227C",  // '\preceq'
+    "\\succcurlyeq" : "\u227D",  // '\succeq'
+    "\\vartriangleleft" : "\u22B2",  // '\triangleleft'
+    "\\lhd" : "\u22B2",
+    "\\vartriangleright" : "\u22B3",  // '\triangleright'
+    "\\rhd" : "\u22B3",
+    "\\unlhd" : "\u22B4",  // '\trianglelefteq'
+    "\\unrhd" : "\u22B5",  // '\trianglerighteq'
+    "\\shortparallel" : "\u2225",  // '\parallel'
+    "\\nshortmid" : "\u2224",  // '\nmid'
+    "\\nshortparallel" : "\u2226",  // '\nparallel'
+    "\\thicksim" : "\u223C",  // '\sim'
+    "\\thickapprox" : "\u2248",  // '\approx'
+    "\\varpropto" : "\u221D",  // '\propto'
+    "\\restriction" : "\u21BE",  // '\upharpoonright'
+    "\\doublecap" : "\u22D2",  // '\Cap'
+    "\\doublecup" : "\u22D3",  // '\Cup'
+    "\\llless" : "\u22D8",  // '\lll'
+    "\\gggtr" : "\u22D9",  // '\ggg'
+    "\\lvertneqq" : "\u2268",  // '\lneqq'
+    "\\gvertneqq" : "\u2269",  // '\gneqq'
+    "\\nleqq" : "\u2270",  // '\nleq'
+    "\\ngeqq" : "\u2271",  // '\ngeq'
+    "\\nleqslant" : "\u2A87",  // '\lneq'
+    "\\ngeqslant" : "\u2A88",  // '\gneq'
+    "\\npreceq" : "\u22E0",  // '\npreccurlyeq'
+    "\\nsucceq" : "\u22E1",  // '\nsucccurlyeq'
+    "\\smallsmile" : "\u2323",  // '\smile'
+    "\\smallfrown" : "\u2322",  // '\frown'
+    "\\doteqdot" : "\u2251",  // '\Doteq'
+    "\\centerdot" : "\u00B7",  // '\cdot'
+    "\\daleth" : "\u2138",  // '\aleph', '\beth', '\gimel'
+    "\\mathsection" : "\u00A7",  // '\section'
+    "\\mathparagraph" : "\u00B6",  // '\paragraph'
+    "\\mathsterling" : "\u00A3",  // '\pound'
+    "\\mathdollar" : "$",  // '\$'
+    "\\dots" : "\u2026",  // '\ldots'
+    "\\mathellipsis" : "\u2026",
+    "\\iddots" : "\u22F0",  // '\udots'
+    "\\adots" : "\u22F0",
+    "\\Box" : "\u25A1",  // '\square'
+    "\\widehat" : hat,  // '\hat'
+    "\\widetilde" : tilde,  // '\tilde'
+    "\\overrightarrow" : vec,  // '\vec'
+    "\\mathring" : ringAbove,  // the ring '\overset' puts above a letter
+
     // The only space that isn't counted in ordinary ones: U+2009 is narrower than the
     // space "\\:" gives, which is as close to LaTeX's thin space as plain text gets
     "\\," : "\u2009",
@@ -3189,130 +3470,194 @@ const mathDictionary = {
     // The dots in a Lewis structure: written beside a letter, not over it
     "\\mdot" : "\u2E31",
     "\\mddot" : "\u003A",
-    "\\\\" : "\u000A",
-    "\\linebreak" : "\u000A",
-    "\\newline" : "\u000A",
+    "\\\\" : lineBreak,
+    "\\linebreak" : lineBreak,
+    "\\newline" : lineBreak,
     "\\tab" : "\u0009"
 };
 
 // Standard dict for greek letters
 const stdGreek = {
+    // Every capital has a '\var' twin that is the italic letter whatever the math
+    // font setting says, for a text written without the font that wants a capital or
+    // two with it. LaTeX names eleven of them, from '\varGamma' to '\varOmega'; the
+    // other thirteen are MatTalX's own, so that the family has no holes in it
     "\\Alpha" : "\u{1D6E2}",
+    "\\varAlpha" : "\u{1D6E2}",
     "\\alpha" : "\u{1D6FC}",
     "\\Beta" : "\u{1D6E3}",
+    "\\varBeta" : "\u{1D6E3}",
     "\\beta" : "\u{1D6FD}",
     "\\Gamma" : "\u{1D6E4}",
+    "\\varGamma" : "\u{1D6E4}",
     "\\gamma" : "\u{1D6FE}",
-    "\\Delta" : "\u0394",
+    "\\Delta" : "\u{1D6E5}",
     "\\varDelta" : "\u{1D6E5}",
     "\\delta" : "\u{1D6FF}",
     "\\Epsilon" : "\u{1D6E6}",
+    "\\varEpsilon" : "\u{1D6E6}",
     "\\epsilon" : "\u03F5",
     "\\varepsilon" : "\u03B5",
     "\\Zeta" : "\u{1D6E7}",
+    "\\varZeta" : "\u{1D6E7}",
     "\\zeta" : "\u{1D701}",
     "\\Eta" : "\u{1D6E8}",
+    "\\varEta" : "\u{1D6E8}",
     "\\eta" : "\u{1D702}",
-    "\\Theta" : "\u0398",
+    "\\Theta" : "\u{1D6E9}",
+    "\\varTheta" : "\u{1D6E9}",
     "\\theta" : "\u{1D703}",
     "\\vartheta" : "\u{1D717}",
     "\\Iota" : "\u{1D6EA}",
+    "\\varIota" : "\u{1D6EA}",
     "\\iota" : "\u{1D704}",
     "\\Kappa" : "\u{1D6EB}",
+    "\\varKappa" : "\u{1D6EB}",
     "\\kappa" : "\u{1D705}",
     "\\varkappa" : "\u{1D718}",
     "\\Lambda" : "\u{1D6EC}",
+    "\\varLambda" : "\u{1D6EC}",
     "\\lambda" : "\u{1D706}",
     "\\Mu" : "\u{1D6ED}",
+    "\\varMu" : "\u{1D6ED}",
     "\\mu" : "\u{1D707}",
     "\\Nu" : "\u{1D6EE}",
+    "\\varNu" : "\u{1D6EE}",
     "\\nu" : "\u{1D708}",
-    "\\Xi" : "\u039E",
+    "\\Xi" : "\u{1D6EF}",
+    "\\varXi" : "\u{1D6EF}",
     "\\xi" : "\u{1D709}",
     "\\Omicron" : "\u{1D6F0}",
+    "\\varOmicron" : "\u{1D6F0}",
     "\\omicron" : "\u{1D70A}",
     "\\Pi" : "\u{1D6F1}",
+    "\\varPi" : "\u{1D6F1}",
     "\\pi" : "\u{1D70B}",
     "\\varpi" : "\u{1D71B}",
     "\\Rho" : "\u{1D6F2}",
+    "\\varRho" : "\u{1D6F2}",
     "\\rho" : "\u{1D70C}",
     "\\varrho" : "\u{1D71A}",
     "\\Sigma" : "\u{1D6F4}",
+    "\\varSigma" : "\u{1D6F4}",
     "\\sigma" : "\u{1D70E}",
     "\\varsigma" : "\u{1D70D}",
     "\\Tau" : "\u{1D6F5}",
+    "\\varTau" : "\u{1D6F5}",
     "\\tau" : "\u{1D70F}",
     "\\Upsilon" : "\u{1D6F6}",
+    "\\varUpsilon" : "\u{1D6F6}",
     "\\upsilon" : "\u{1D710}",
-    "\\Phi" : "\u03A6",
+    "\\Phi" : "\u{1D6F7}",
+    "\\varPhi" : "\u{1D6F7}",
     "\\phi" : "\u{1D719}",
     "\\varphi" : "\u{1D711}",
     "\\Chi" : "\u{1D6F8}",
+    "\\varChi" : "\u{1D6F8}",
     "\\chi" : "\u{1D712}",
     "\\Psi" : "\u{1D6F9}",
+    "\\varPsi" : "\u{1D6F9}",
     "\\psi" : "\u{1D713}",
-    "\\Omega" : "\u2126",
-    "\\omega" : "\u{1D714}"
+    "\\Omega" : "\u{1D6FA}",
+    "\\varOmega" : "\u{1D6FA}",
+    "\\omega" : "\u{1D714}",
+
+    // Not Greek, but they follow the font the same way the letters above do:
+    // the dotless pair of '\imath' and '\jmath', which LaTeX writes italic in math mode
+    "\\imath" : "\u{1D6A4}",
+    "\\jmath" : "\u{1D6A5}"
 };
 
 // Greek letters if the user wants basic UTF-8 characters (nostyle)
 const noStyleGreek = {
+    // Every capital has a '\var' twin that is the italic letter whatever the math
+    // font setting says, for a text written without the font that wants a capital or
+    // two with it. LaTeX names eleven of them, from '\varGamma' to '\varOmega'; the
+    // other thirteen are MatTalX's own, so that the family has no holes in it
     "\\Alpha" : "\u0391",
+    "\\varAlpha" : "\u{1D6E2}",
     "\\alpha" : "\u03B1",
     "\\Beta" : "\u0392",
+    "\\varBeta" : "\u{1D6E3}",
     "\\beta" : "\u03B2",
     "\\Gamma" : "\u0393",
+    "\\varGamma" : "\u{1D6E4}",
     "\\gamma" : "\u03B3",
     "\\Delta" : "\u0394",
     "\\varDelta" : "\u{1D6E5}",
     "\\delta" : "\u03B4",
     "\\Epsilon" : "\u0395",
+    "\\varEpsilon" : "\u{1D6E6}",
     "\\epsilon" : "\u03F5",
     "\\varepsilon" : "\u03B5",
     "\\Zeta" : "\u0396",
+    "\\varZeta" : "\u{1D6E7}",
     "\\zeta" : "\u03B6",
     "\\Eta" : "\u0397",
+    "\\varEta" : "\u{1D6E8}",
     "\\eta" : "\u03B7",
     "\\Theta" : "\u0398",
+    "\\varTheta" : "\u{1D6E9}",
     "\\theta" : "\u03B8",
     "\\vartheta" : "\u03D1",
     "\\Iota" : "\u0399",
+    "\\varIota" : "\u{1D6EA}",
     "\\iota" : "\u03B9",
     "\\Kappa" : "\u039A",
+    "\\varKappa" : "\u{1D6EB}",
     "\\kappa" : "\u03BA",
     "\\varkappa" : "\u03F0",
     "\\Lambda" : "\u039B",
+    "\\varLambda" : "\u{1D6EC}",
     "\\lambda" : "\u03BB",
     "\\Mu" : "\u039C",
+    "\\varMu" : "\u{1D6ED}",
     "\\mu" : "\u03BC",
     "\\Nu" : "\u039D",
+    "\\varNu" : "\u{1D6EE}",
     "\\nu" : "\u03BD",
     "\\Xi" : "\u039E",
+    "\\varXi" : "\u{1D6EF}",
     "\\xi" : "\u03BE",
     "\\Omicron" : "\u039F",
+    "\\varOmicron" : "\u{1D6F0}",
     "\\omicron" : "\u03BF",
     "\\Pi" : "\u03A0",
+    "\\varPi" : "\u{1D6F1}",
     "\\pi" : "\u03C0",
     "\\varpi" : "\u03D6",
     "\\Rho" : "\u03A1",
+    "\\varRho" : "\u{1D6F2}",
     "\\rho" : "\u03C1",
     "\\varrho" : "\u03F1",
     "\\Sigma" : "\u03A3",
+    "\\varSigma" : "\u{1D6F4}",
     "\\sigma" : "\u03C3",
     "\\varsigma" : "\u03C2",
     "\\Tau" : "\u03A4",
+    "\\varTau" : "\u{1D6F5}",
     "\\tau" : "\u03C4",
     "\\Upsilon" : "\u03A5",
+    "\\varUpsilon" : "\u{1D6F6}",
     "\\upsilon" : "\u03C5",
     "\\Phi" : "\u03A6",
+    "\\varPhi" : "\u{1D6F7}",
     "\\phi" : "\u03D5",
     "\\varphi" : "\u03C6",
     "\\Chi" : "\u03A7",
+    "\\varChi" : "\u{1D6F8}",
     "\\chi" : "\u03C7",
     "\\Psi" : "\u03A8",
+    "\\varPsi" : "\u{1D6F9}",
     "\\psi" : "\u03C8",
     "\\Omega" : "\u03A9",
-    "\\omega" : "\u03C9"
+    "\\varOmega" : "\u{1D6FA}",
+    "\\omega" : "\u03C9",
+
+    // Not Greek, but they follow the font the same way the letters above do:
+    // the dotless pair of '\imath' and '\jmath', upright, like every letter in here
+    "\\imath" : "\u0131",
+    "\\jmath" : "\u0237"
 };
 
 // Names that were once misspelled, kept so a text written with the old one still converts
@@ -3341,9 +3686,9 @@ const textCommands = {
     "\\$" : "$",
     "\\backslash" : "\\",
     "\\textbackslash" : "\\",
-    "\\\\" : "\u000A",
-    "\\linebreak" : "\u000A",
-    "\\newline" : "\u000A",
+    "\\\\" : lineBreak,
+    "\\linebreak" : lineBreak,
+    "\\newline" : lineBreak,
     "\\tab" : "\u0009",
     // Unlike "\\:" and "\\;", a thin space is one LaTeX also takes outside math mode,
     // where it is what separates a number from its unit, or a thousand from the next
@@ -3540,6 +3885,7 @@ const Superscript = {
     "𝛾" : "\u1D5E",
     "γ" : "\u1D5E",
     "Δ" : "ᐞ",
+    "𝛥" : "ᐞ",
     "δ" : "\u1D5F",
     "𝛿" : "\u1D5F",
     "ϵ" : "ᵋ",
@@ -3555,6 +3901,7 @@ const Superscript = {
     "𝜎" : "ᣙ",
     "σ" : "ᣙ",
     "Φ" : "ᶲ",
+    "𝛷" : "ᶲ",
     "𝜙" : "ᶲ",
     "ϕ" : "ᶲ",
     "𝜑" : "\u1D60",
@@ -3712,6 +4059,7 @@ const Subscript = {
     "𝛱" : "ᴨ",
     "𝛹" : "ᴪ",
     "Ω" : "ꭥ",
+    "𝛺" : "ꭥ",
 
     "\u2710" : spacesChar.add,
     "\u270E" : spacesChar.remove,
@@ -3919,7 +4267,7 @@ const lettersMath = {
     "z" : "\u{1D467}",
     "\u2710" : spacesChar.add,
     " " : " ",
-    "\u000A" : "",
+    "\u000A" : "\u000A",
     "" : ""
 };
 
@@ -4020,7 +4368,7 @@ const lettersNoFont = {
     "z" : "z",
     "\u2710" : " ",
     " " : " ",
-    "\u000A" : "",
+    "\u000A" : "\u000A",
     "" : ""
 };
 
@@ -4122,7 +4470,7 @@ const lettersOutMathMode = {
     "z" : "z",
     "\u2710" : " ",
     " " : " ",
-    "\u000A" : "",
+    "\u000A" : "\u000A",
     "" : ""
 };
 
@@ -4682,7 +5030,7 @@ function tokensToText(tokens, dictMM, dictOut, adjustSpacing, callSpaceCommand=t
     } else if (argDepth < 0) {
         mistakes("Unbalanced curly brackets ('{', '}')", undefined, "Too many '}'");
     };
-    return (callSpaceCommand) ? spaceCommand(outText) : outText;
+    return (callSpaceCommand) ? spaceCommand(adjustFormatting(outText)) : outText;
 };
 
 
@@ -4869,7 +5217,7 @@ function mistakes(textInput, textOutput, letter="", shown=undefined) {
                 if (letter.includes(spacesChar.add)) {
                     if (textInput.substring(0,5) === "\\text") {
                         errorsList += spaceCommand(textInput + " \u2192 Spaces are kept inside '" + textInput.replace(/{.*}/g, "") + "{}', no need for a spacing command") + "\r\n";
-                    } else if ((textInput[0] === "^") || (textInput[0] === "_") || (textInput.substring(0,5) == "\\frac")) {
+                    } else if ((textInput[0] === "^") || (textInput[0] === "_")) {
                         const initialSpaceCommand = ["\\:", "\\;", "\\quad", "\\qquad"];
                         errorsList += spaceCommand(textInput + " \u2192 Replace '" + initialSpaceCommand[letter.length-1] + "' by '\\hspace{" + letter.length + "}'") + "\r\n";
                     } else {
@@ -4978,6 +5326,9 @@ function matrix(text, initialCommand) {
     matrixText = matrixCols(matrixText);  // Adjusts columns width
     matrixText = matrixText.replace(/,/g, spacesChar.add);  // Add spaces between characters
     matrixText += "\u000A";
+    // Built with ordinary newlines, which matrixCols counts positions in, so they only
+    // become breaks of MatTalX's own once there is nothing left to count
+    matrixText = matrixText.replace(/\u000A/g, lineBreak);
     if ((cpt % 2 != 0) || (cpt == 0)) {
         matrixText = failure(initialCommand + "{" + text + "}");
         mistakes('Wrong arguments given" \r\n  Example: "\\matrix{[a,b,c][d,e,f][1,2,3]}', undefined);
@@ -5037,22 +5388,122 @@ function matrixCols(matrix) {
 
 /** Automatic spacing **/
 
-export function spaceCommand(text) {
-    // Add spaces ("\:" command)
-    // Internally, spaces that are kept even if 'Adjust spaces' is on are represented as \u2710
-    // this function changes them back to spaces
-    let sp = new RegExp(spacesChar.add, "g");
-    let sr = new RegExp(spacesChar.remove, "g");
-    let srr = new RegExp(spacesChar.remove+" ", "g");
-    let srl = new RegExp(" "+spacesChar.remove, "g");
-    text = text.replace(sp, " ")
+const anySpace = "[ " + spacesChar.add + "]";
+// What can sit beside a break without being part of the line: the marks, and any space
+// other than an ordinary one, since a space of its own kind is one somebody asked for
+// ('\,' writes a thin space, '\quad' a run of ordinary ones through the mark above)
+const breakFiller = "[\\p{Zs}" + spacesChar.add + spacesChar.remove + "]*";
+const removeAfter = new RegExp(spacesChar.remove + anySpace, "g");
+const removeBefore = new RegExp(anySpace + spacesChar.remove, "g");
+const removeAlone = new RegExp(spacesChar.remove, "g");
+const writeSpace = new RegExp(spacesChar.add, "g");
+const writeBreak = new RegExp(lineBreak, "g");
+const anyBreak = "[" + lineBreak + "\u000A]";
+const aroundBreaks = new RegExp(breakFiller + "(?:" + anyBreak + breakFiller + ")+", "gu");
 
-    // Also, it removes a space around the command \! (and the command itself)
-            .replace(srr, "")
-            .replace(srl, "")
-            .replace(sr, "");
-    return text;
+function removeSpaces(text) {
+    // The "\!" command, which takes a space beside it away along with itself. A space the
+    // user asked for counts as one: "\:\!" is a space asked for and then taken back
+    return text.replace(removeAfter, "").replace(removeBefore, "").replace(removeAlone, "");
 };
+
+function adjustFormatting(text) {
+    // A line starts clean, the way it does in LaTeX: the ordinary spaces on either side of
+    // a break belong to the break, not to the lines. A space somebody asked for stays,
+    // which is why this reads the marks and not the text they become
+    // With 'Adjust formatting' on, a newline the user typed is also read the way LaTeX
+    // reads one: a single one holds two lines apart by a space, and two or more make a
+    // blank line. A break MatTalX was asked for ('\\', '\[', '\vskip') always breaks
+    return text.replace(aroundBreaks, (run) => {
+        const characters = Array.from(run);
+        const typed = characters.filter((character) => character === "\u000A").length;
+        // An ordinary space is part of the break; a space of any other kind was asked for
+        const kept = characters.filter((character) => character !== " ");
+        if (!settings.adjustFormatting) {
+            return kept.join("");
+        };
+        if (typed >= 2) {
+            // Past the two that make the blank line, another one says nothing more
+            let seen = 0;
+            return kept.filter((character) => (character !== "\u000A") || (++seen <= 2)).join("");
+        };
+        // One typed newline is a space between the lines, and nothing at all when something
+        // already holds them apart: a break of MatTalX's own, or a space that was asked for
+        const rest = kept.filter((character) => character !== "\u000A");
+        return ((typed === 1) && (rest.length === 0)) ? " " : rest.join("");
+    });
+};
+
+export function spaceCommand(text) {
+    // Writes out the marks MatTalX works with internally: "\u2710" for a space that is kept
+    // whatever the settings say, "\u270E" for the one "\!" takes away, and lineBreak for a
+    // line MatTalX broke itself
+    return removeSpaces(text).replace(writeSpace, " ").replace(writeBreak, "\u000A");
+};
+
+// What the spacing rules put a space around: the symbols that are read as an operation
+// between two things, rather than as part of one of them. Out here rather than inside the
+// functions below so that the lists are built once instead of on every conversion, and so
+// that a fraction can ask the same question of a token: anything these space out is
+// something a bare slash should not be left sitting beside
+const symbolSpaced = ["\u003D", "\u003C", "\u003E", "\u21D2", "\u21D0", "\u21CD", "\u21CF", "\u21CE", "\u2192", "\u27F6", "\u2190", "\u27F5", 
+                      "\u2194", "\u21AE", "\u219A", "\u219B", "\u27F8", "\u27F9", "\u27F9", "\u21D4", "\u27FA", "\u27FC", "\u21CC", "\u21CB", 
+                      "\u21C0", "\u21C1", "\u21BC", "\u21BD", "\u219E", "\u21A0", "\u21C7", "\u21C9", "\u21F6", "\u21C6", "\u21C4", "\u21DA", 
+                      "\u21DB", "\u21A2", "\u21A3", "\u21DC", "\u21DD", "\u21AD", "\u27FF", "\u21E0", "\u21E2", "\u2208", "\u2209", "\u220B",
+                      "\u2282", "\u2284", "\u2286", "\u2288", "\u2283", "\u2285", "\u2287", "\u2289", "\u228F", "\u2290", "\u2291", "\u2292",
+                      "\u22D0", "\u22D1", "\u2ABF", "\u2AC0", "\u27C3", "\u27C4", "\u2245", "\u2247", "\u221D", "\u2261", "\u2A67", "\u2263",
+                      "\u2260", "\u226E", "\u226F", "\u2264", "\u2A7D", "\u2265", "\u2A7E", "\u2270", "\u2271", "\u2A87", "\u2268", "\u2A88",
+                      "\u2269", "\u2A89", "\u2A8A", "\u22E6", "\u22E7", "\u226A", "\u22D8", "\u226B", "\u22D9", "\u227A", "\u227B", "\u2280",
+                      "\u2281", "\u227C", "\u227D", "\u2AB5", "\u2AB6", "\u2AB9", "\u2ABA", "\u22E8", "\u22E9", "\u27C2", "\u2AEB", "\u2226",
+                      "\u2AF4", "\u2AF5", "\u224D", "\u2227", "\u2228", "\u27CE", "\u27CF", "\u2971", "\u2972", "\u2974", "\u2250", "\u2A66",
+                      "\u00D7", "\u22CA", "\u22C9", "\u225D", "\u2254", "\u2255", "\u2243", "\u2244",
+                      // The AMS relations added beside the ones above: an order, a set relation or
+                      // an equality is an operation between two things, the way '\leq' and '\cong' are
+                      "\u2266", "\u2267", "\u2272", "\u2273", "\u2A85", "\u2A86", "\u2276", "\u2277", "\u22D6", "\u22D7", "\u22DA", "\u22DB",
+                      "\u2A8B", "\u2A8C", "\u2A95", "\u2A96", "\u22DC", "\u22DD", "\u227E", "\u227F", "\u2AB7", "\u2AB8", "\u22DE", "\u22DF",
+                      "\u2AC5", "\u2AC6", "\u228A", "\u228B", "\u2ACB", "\u2ACC", "\u224A", "\u2242", "\u22CD", "\u224E", "\u224F", "\u2251",
+                      "\u2253", "\u2252", "\u2257", "\u2256", "\u2262", "\u2249", "\u226D", "\u22E2", "\u22E3", "\u22E4", "\u22E5", "\u2274",
+                      "\u2275", "\u2278", "\u2279", "\u22D5", "\u21A6"];
+const conditionalSpaces = ["\u002B", "\u2212", "\u00B1", "\u2213", "\u2248", "\u223C", "\u224C", "\u2241"];
+
+const chemSymbolSpaced = ["\u21D2", "\u21D0", "\u21CD", "\u21CF", "\u21CE", "\u2192", "\u27F6", "\u2190", "\u27F5", "\u003C", "\u003E",
+                          "\u2194", "\u21AE", "\u219A", "\u219B", "\u27F8", "\u27F9", "\u27F9", "\u21D4", "\u27FA", "\u27FC", "\u21CC", "\u21CB", 
+                          "\u21C0", "\u21C1", "\u21BC", "\u21BD", "\u219E", "\u21A0", "\u21C7", "\u21C9", "\u21F6", "\u21C6", "\u21C4", "\u21DA", 
+                          "\u21DB", "\u21A2", "\u21A3", "\u21DC", "\u21DD", "\u21AD", "\u27FF", "\u21E0", "\u21E2", "\u2208", "\u2209", "\u220B",
+                          "\u2282", "\u2284", "\u2286", "\u2288", "\u2283", "\u2285", "\u2287", "\u2289", "\u228F", "\u2290", "\u2291", "\u2292",
+                          "\u22D0", "\u22D1", "\u2ABF", "\u2AC0", "\u27C3", "\u27C4", "\u2245", "\u2247", "\u221D", "\u2A67", "\u2250", "\u2A66",
+                          "\u2260", "\u226E", "\u226F", "\u2264", "\u2A7D", "\u2265", "\u2A7E", "\u2270", "\u2271", "\u2A87", "\u2268", "\u2A88",
+                          "\u2269", "\u2A89", "\u2A8A", "\u22E6", "\u22E7", "\u226A", "\u22D8", "\u226B", "\u22D9", "\u227A", "\u227B", "\u2280",
+                          "\u2281", "\u227C", "\u227D", "\u2AB5", "\u2AB6", "\u2AB9", "\u2ABA", "\u22E8", "\u22E9", "\u27C2", "\u2AEB", "\u2226", 
+                          "\u2AF4", "\u2AF5", "\u224D", "\u2227", "\u2228", "\u27CE", "\u27CF", "\u2971", "\u2972", "\u2974", "\u00D7", "\u22CA",
+                          "\u22C9", "\u225D", "\u2254", "\u2255",
+                          // The AMS relations added beside the ones above: an order, a set relation or
+                          // an equality is an operation between two things, the way '\leq' and '\cong' are
+                          "\u2266", "\u2267", "\u2272", "\u2273", "\u2A85", "\u2A86", "\u2276", "\u2277", "\u22D6", "\u22D7", "\u22DA", "\u22DB",
+                          "\u2A8B", "\u2A8C", "\u2A95", "\u2A96", "\u22DC", "\u22DD", "\u227E", "\u227F", "\u2AB7", "\u2AB8", "\u22DE", "\u22DF",
+                          "\u2AC5", "\u2AC6", "\u228A", "\u228B", "\u2ACB", "\u2ACC", "\u224A", "\u2242", "\u22CD", "\u224E", "\u224F", "\u2251",
+                          "\u2253", "\u2252", "\u2257", "\u2256", "\u2262", "\u2249", "\u226D", "\u22E2", "\u22E3", "\u22E4", "\u22E5", "\u2274",
+                          "\u2275", "\u2278", "\u2279", "\u22D5", "\u21A6"];
+const chemConditionalSpaces = ["\u002B", "\u00B1", "\u2213", "\u2248", "\u223C", "\u224C", "\u2241"];
+
+// noSpaceSymbols is a list of all the symbols (subscript and combined symbol, without spaces) that delay a space to be added.
+// For instance, the spaces in 'x \equiv_{2} 0 \def x \equiv 0 (mod 2)' should be kept the same and therefore 'delay' the space
+// to be added from \equiv because of the subscript.
+const noSpaceSymbols = Object.values(Subscript).concat(Object.values(Above), Object.values(Below)).filter(x => {return x !== spacesChar.add;});
+const spacedChar = characters.concat(noSpaceSymbols, Object.values(Superscript));  // Add space around 'conditionalSpaces' if the previous symbol is in spacedChar
+
+// Every mark that rides on the symbol before it rather than standing on its own: an
+// exponent, a subscript, something written above or below, a prime. A 'b' with a one
+// under it is a single symbol where 'b + 1' is three, which is what tells a fraction
+// which side of its slash a part belongs to
+const attachedMarks = new Set(noSpaceSymbols.concat(Object.values(Superscript),
+                                                    ["\u2032", "\u2033", "\u2034", "\u2057"])
+                                             .filter((mark) => (mark.trim() !== "") &&
+                                                               (!/^[\u2710\u270E]+$/.test(mark))));
+
+// What binds looser than a product, and so has to be shut inside brackets before a slash
+// can be written next to it. The slashes are here too, for a fraction inside a fraction
+const looseOperators = new Set(symbolSpaced.concat(conditionalSpaces, ["/", "\u2215"]));
 
 function adjustSpacesCommon(input, symbolSpaced, conditionalSpaces) {
     // Removes spaces and add some depending on surrounding symbols
@@ -5066,11 +5517,6 @@ function adjustSpacesCommon(input, symbolSpaced, conditionalSpaces) {
     */
 
     if ((settings.adjustSpaces == true) && (input.length > 2)) {
-        const noSpaceSymbols = Object.values(Subscript).concat(Object.values(Above), Object.values(Below)).filter(x => {return x !== spacesChar.add;});
-        // noSpaceSymbols is a list of all the symbols (subscript and combined symbol, without spaces) that delay a space to be added.
-        // For instance, the spaces in 'x \equiv_{2} 0 \def x \equiv 0 (mod 2)' should be kept the same and therefore 'delay' the space
-        // to be added from \equiv because of the subscript.
-        const spacedChar = characters.concat(noSpaceSymbols, Object.values(Superscript));  // Add space around 'conditionalSpaces' if the previous symbol is in spacedChar
         // Characters, not UTF-16 halves, so a symbol is never read as two things.
         // The marks around what couldn't be converted go first: every command has run by
         // now, and leaving them in would hide the character the spacing rules look at
@@ -5128,45 +5574,21 @@ function adjustSpacesCommon(input, symbolSpaced, conditionalSpaces) {
                 };
             };
         };
-        return spaceCommand(output);
+        return removeSpaces(output);
     } else {
-        return spaceCommand(stripFailures(input));
+        return removeSpaces(stripFailures(input));
     };
 };
 
 function adjustSpaces(input) {
     // Calls adjustSpacesCommon with specific symbols where spaces around them should be added
     // TODO: Maybe they should all be conditionalSpaces?
-    const symbolSpaced = ["\u003D", "\u003C", "\u003E", "\u21D2", "\u21D0", "\u21CD", "\u21CF", "\u21CE", "\u2192", "\u27F6", "\u2190", "\u27F5", 
-                          "\u2194", "\u21AE", "\u219A", "\u219B", "\u27F8", "\u27F9", "\u27F9", "\u21D4", "\u27FA", "\u27FC", "\u21CC", "\u21CB", 
-                          "\u21C0", "\u21C1", "\u21BC", "\u21BD", "\u219E", "\u21A0", "\u21C7", "\u21C9", "\u21F6", "\u21C6", "\u21C4", "\u21DA", 
-                          "\u21DB", "\u21A2", "\u21A3", "\u21DC", "\u21DD", "\u21AD", "\u27FF", "\u21E0", "\u21E2", "\u2208", "\u2209", "\u220B",
-                          "\u2282", "\u2284", "\u2286", "\u2288", "\u2283", "\u2285", "\u2287", "\u2289", "\u228F", "\u2290", "\u2291", "\u2292",
-                          "\u22D0", "\u22D1", "\u2ABF", "\u2AC0", "\u27C3", "\u27C4", "\u2245", "\u2247", "\u221D", "\u2261", "\u2A67", "\u2263",
-                          "\u2260", "\u226E", "\u226F", "\u2264", "\u2A7D", "\u2265", "\u2A7E", "\u2270", "\u2271", "\u2A87", "\u2268", "\u2A88",
-                          "\u2269", "\u2A89", "\u2A8A", "\u22E6", "\u22E7", "\u226A", "\u22D8", "\u226B", "\u22D9", "\u227A", "\u227B", "\u2280",
-                          "\u2281", "\u227C", "\u227D", "\u2AB5", "\u2AB6", "\u2AB9", "\u2ABA", "\u22E8", "\u22E9", "\u27C2", "\u2AEB", "\u2226",
-                          "\u2AF4", "\u2AF5", "\u224D", "\u2227", "\u2228", "\u27CE", "\u27CF", "\u2971", "\u2972", "\u2974", "\u2250", "\u2A66",
-                          "\u00D7", "\u22CA", "\u22C9", "\u225D", "\u2254", "\u2255", "\u2243", "\u2244"];
-    const conditionalSpaces = ["\u002B", "\u2212", "\u00B1", "\u2213", "\u2248", "\u223C", "\u224C", "\u2241"];
     return adjustSpacesCommon(input, symbolSpaced, conditionalSpaces);
 };
 
 function adjustSpaceChem(input) {  // Deprecated
     // Calls adjustSpacesCommon with specific symbols where spaces around them should be added
-    const symbolSpaced = ["\u21D2", "\u21D0", "\u21CD", "\u21CF", "\u21CE", "\u2192", "\u27F6", "\u2190", "\u27F5", "\u003C", "\u003E",
-                          "\u2194", "\u21AE", "\u219A", "\u219B", "\u27F8", "\u27F9", "\u27F9", "\u21D4", "\u27FA", "\u27FC", "\u21CC", "\u21CB", 
-                          "\u21C0", "\u21C1", "\u21BC", "\u21BD", "\u219E", "\u21A0", "\u21C7", "\u21C9", "\u21F6", "\u21C6", "\u21C4", "\u21DA", 
-                          "\u21DB", "\u21A2", "\u21A3", "\u21DC", "\u21DD", "\u21AD", "\u27FF", "\u21E0", "\u21E2", "\u2208", "\u2209", "\u220B",
-                          "\u2282", "\u2284", "\u2286", "\u2288", "\u2283", "\u2285", "\u2287", "\u2289", "\u228F", "\u2290", "\u2291", "\u2292",
-                          "\u22D0", "\u22D1", "\u2ABF", "\u2AC0", "\u27C3", "\u27C4", "\u2245", "\u2247", "\u221D", "\u2A67", "\u2250", "\u2A66",
-                          "\u2260", "\u226E", "\u226F", "\u2264", "\u2A7D", "\u2265", "\u2A7E", "\u2270", "\u2271", "\u2A87", "\u2268", "\u2A88",
-                          "\u2269", "\u2A89", "\u2A8A", "\u22E6", "\u22E7", "\u226A", "\u22D8", "\u226B", "\u22D9", "\u227A", "\u227B", "\u2280",
-                          "\u2281", "\u227C", "\u227D", "\u2AB5", "\u2AB6", "\u2AB9", "\u2ABA", "\u22E8", "\u22E9", "\u27C2", "\u2AEB", "\u2226", 
-                          "\u2AF4", "\u2AF5", "\u224D", "\u2227", "\u2228", "\u27CE", "\u27CF", "\u2971", "\u2972", "\u2974", "\u00D7", "\u22CA",
-                          "\u22C9", "\u225D", "\u2254", "\u2255"];
-    const conditionalSpaces = ["\u002B", "\u00B1", "\u2213", "\u2248", "\u223C", "\u224C", "\u2241"];
-    return adjustSpacesCommon(input, symbolSpaced, conditionalSpaces);
+    return adjustSpacesCommon(input, chemSymbolSpaced, chemConditionalSpaces);
 };
 
 

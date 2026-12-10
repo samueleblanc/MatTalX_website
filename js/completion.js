@@ -77,6 +77,7 @@ const markFirst = ["\\overset", "\\underset", "\\stackrel"];
 // already converted. That made it read '\\emph: A → A', as though it did nothing
 const inWords = {
     "\\emph" : "A → \u{1D608} and \u{1D608} → A",
+    "\\," : "a thin space",
     "\\:" : "1 space",
     "\\!" : "removes a space",
     "\\hspace" : "3 → 3 spaces",
