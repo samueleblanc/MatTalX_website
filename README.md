@@ -1,4 +1,8 @@
-![MatTalX logo](/images/mattalx_logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/images/mattalx_logo_nobg_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="/images/mattalx_logo_nobg_light.png">
+  <img alt="MatTalX logo" src="/images/mattalx_logo.png">
+</picture>
 
 ## Website
 
