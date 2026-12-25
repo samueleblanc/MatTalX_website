@@ -28,8 +28,8 @@ BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 MATH = "/usr/share/fonts/truetype/freefont/FreeSerif.ttf"
 
 TAGLINE = "Write math anywhere"
-WRITTEN = r"\sum_n a_n \to c \implies (a_n)_n \to 0"
-GIVEN   = "∑ₙ𝑎ₙ → 𝑐 ⟹ (𝑎ₙ)ₙ → 0"
+WRITTEN = r"\sum_n a_n < \infty \implies (a_n)_n \to 0"
+GIVEN   = "∑ₙ𝑎ₙ < ∞ ⟹ (𝑎ₙ)ₙ → 0"
 KEYS    = ["Alt", "Shift", "W"]
 FOOTER  = "Free and open source  ·  Chrome and Firefox  ·  mattalx.org"
 
