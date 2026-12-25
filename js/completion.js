@@ -161,13 +161,18 @@ function builtCommands(customCommands, mathFont) {
             continue;
         };
         const name = command.newInput.replace(/ /g, "");
-        // An operator is the only one of the four that is written with an argument
-        const withArg = (command.type === "\\DeclareMathOperator");
-        const result = convert(name + ((withArg) ? "{A}" : "") + " ",
+        // An operator takes one argument. \\newcommand and \\renewcommand take as many as the
+        // user gave them, the optional one aside: it is only written when it is wanted
+        const takesArgs = (command.type === "\\newcommand") || (command.type === "\\renewcommand");
+        const argNums = (command.type === "\\DeclareMathOperator") ? 1 :
+                        (takesArgs) ? Math.max(Number(command.numArgs ?? 0) || 0, 0) : 0;
+        const optional = (takesArgs) && (argNums > 0) && (command.optionalDefault) ? 1 : 0;
+        const letters = Array.from("ABCDEFGHI").slice(optional, argNums);
+        const result = convert(name + letters.map((l) => "{" + l + "}").join("") + " ",
                                {mathMode: true, mathFont: mathFont, customCommands: customCommands});
         built.push({
-            insert : (withArg) ? name + "{}" : name,
-            label : name + ": " + ((withArg) ? "A → " : "") + result.text.replace(/ $/, "")
+            insert : name + "{}".repeat(letters.length),
+            label : name + ": " + ((letters.length > 0) ? letters.join(", ") + " → " : "") + result.text.replace(/ $/, "")
         });
     };
     return built;
@@ -186,7 +191,7 @@ export function everyCommand(customCommands=[], mathFont=true) {
     };
     const dict = dictFor(mathFont);
     const own = builtCommands(customCommands, mathFont);
-    const taken = own.map((command) => command.insert.replace("{}", ""));
+    const taken = own.map((command) => command.insert.replace(/(\{\})+$/, ""));
     const commands = [...own];
     for (const name of Object.keys(defaultDict)) {
         if (taken.includes(name)) {
