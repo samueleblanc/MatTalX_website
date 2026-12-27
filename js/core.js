@@ -17,7 +17,7 @@ export const defaultConversionSettings = {
     mathMode : true,
     adjustSpaces : true,
     adjustFormatting : false,
-    customCommands : []   // Array of {type, newInput, output}, as built in the settings box
+    customCommands : []   // Array of {type, newInput, numArgs, optionalDefault, output}, as built in the settings box
 };
 let settings = {...defaultConversionSettings};
 
@@ -5607,11 +5607,11 @@ export function convert(fullText, userSettings) {
         // Chemistry package, differs in the automatic conversion of letters and spacing adjustments
         fullDict = makeDict(firstWord);
         fullText = fullText.replace("!chem", "");
-        fullText = tokensToText(tokenize(fullText, settings.mathMode), fullDict, dictOutMathmode, adjustSpaceChem);
+        fullText = tokensToText(expandMacros(tokenize(fullText, settings.mathMode), customMacros), fullDict, dictOutMathmode, adjustSpaceChem);
     } else {
         // Default package
         fullDict = makeDict("default");
-        fullText = tokensToText(tokenize(fullText, settings.mathMode), fullDict, dictOutMathmode, adjustSpaces);
+        fullText = tokensToText(expandMacros(tokenize(fullText, settings.mathMode), customMacros), fullDict, dictOutMathmode, adjustSpaces);
     };
     // The marks were only there to tell the parser a conversion had failed
     return {text: stripFailures(fullText), errors: stripFailures(errorsList)};
@@ -5647,7 +5647,16 @@ const dictOutMathmode = {...lettersOutMathMode, ...accents, ...textCommands};
 // Building the dictionary in math mode is nearly all of the time a conversion takes, and it
 // only depends on the settings, so the last one is kept and handed back when they are the same
 // Nothing writes to it while converting, only while building it, which is what makes this safe
-let builtDict = {key: null, dict: null, errors: ""};
+let builtDict = {key: null, dict: null, macros: {}, errors: ""};
+
+// The commands the user built with arguments (e.g. '\\newcommand{\\norm}[1]{\\|#1\\|}'). They are
+// not in the dictionary: like in LaTeX, they are replaced by what they stand for before
+// anything is converted, so what is given to them is converted once, where it lands
+// Filled by buildAllCommands(), and kept with the dictionary it was built with
+let customMacros = {};
+
+// A command that uses itself would never stop being replaced
+const maxExpansions = 1000;
 
 function makeDict(documentClass) {
     // Returns the full dictionary (in mathmode) with all the commands, letters, etc. based on documentclass and font choice
@@ -5657,11 +5666,13 @@ function makeDict(documentClass) {
         // What was said while building it has to be said again: a command the user got
         // wrong would otherwise be reported once and never again
         errorsList += builtDict.errors;
+        customMacros = builtDict.macros;
         return builtDict.dict;
     };
     const before = errorsList.length;
+    customMacros = {};
     const dict = buildDict(documentClass);
-    builtDict = {key: key, dict: dict, errors: errorsList.substring(before)};
+    builtDict = {key: key, dict: dict, macros: customMacros, errors: errorsList.substring(before)};
     return dict;
 };
 
@@ -5683,100 +5694,213 @@ function buildAllCommands(fullDict) {
     for (let i=0; i<settings.customCommands.length; i+=1) {
         const command = settings.customCommands[i];
         if ((command.type !== undefined) && 
-            // (command.numArgs !== undefined) && 
             (command.newInput !== "") && 
             (command.output !== ""))
         {
-            fullDict = settingsFunctions[command.type](
-                            fullDict,
-                            0, // command.numArgs,
-                            command.newInput.replace(/ /g, ""), 
-                            command.output+" "
-                        );
+            const name = command.newInput.replace(/ /g, "");
+            const takesArgs = (command.type === "\\newcommand") || (command.type === "\\renewcommand");
+            // Saved before arguments could be given, so a command without the field has none
+            const argNums = (takesArgs) ? Number(command.numArgs ?? 0) : 0;
+            if (!(Number.isInteger(argNums)) || (argNums < 0) || (argNums > 9)) {
+                mistakes("Settings", undefined, name + " can take from 0 to 9 arguments, not " + command.numArgs + ".");
+            } else if (argNums > 0) {
+                defineMacro(fullDict, command.type, name, argNums, command.optionalDefault, command.output);
+            } else {
+                if (command.type === "\\renewcommand") {
+                    // Defined again without arguments, so one with arguments has to go
+                    delete customMacros[name];
+                };
+                fullDict = settingsFunctions[command.type](
+                                fullDict,
+                                0,
+                                name, 
+                                command.output+" "
+                            );
+            };
         };
     };
     return fullDict;
 };
 
-export function buildCommandWithArgs(fullDict, argNums, input, output) {
-    // Called by newCommand or renewCommand if argNums >= 1
-    let tokens = tokenize(output, true);
-    // Put argument number (of the form #i) as a single token
-    for (let i=0; i<tokens.length; ++i) {
-        if (tokens[i-1] === "#") {
-            while (!isNaN(tokens[i])) {
-                tokens[i-1] += tokens[i];
-                tokens.splice(i,1);
-            };
+function defineMacro(fullDict, type, input, argNums, optionalDefault, output) {
+    // Keeps a command with arguments in customMacros, for expandMacros() to replace
+    // A default value makes the first argument optional, as in
+    // '\\newcommand{\\name}[2][default]{...}', where it is written in square brackets
+    if ((type === "\\newcommand") && ((Object.hasOwn(fullDict, input)) || (Object.hasOwn(customMacros, input)))) {
+        mistakes("Settings", undefined, input + " is already defined. Use '\\renewcommand' instead.");
+        return;
+    };
+    // The space closes a command that ends the output, like in buildAllCommands. It is not
+    // part of what the command stands for, so it comes back off with the math mode marks
+    let body = tokenize(output + " ", true).slice(1, -1);
+    while ((body.length > 0) && ((body[body.length-1] === " ") || (body[body.length-1] === ""))) {
+        body.pop();
+    };
+    for (let i=0; i<body.length-1; i++) {
+        if ((body[i] === "#") && (/^[1-9]$/.test(body[i+1])) && (Number(body[i+1]) > argNums)) {
+            mistakes("Settings", undefined, input + " uses #" + body[i+1] + " but takes only " + argNums + " argument" + ((argNums > 1) ? "s" : "") + ".");
         };
     };
-    // TODO: tokensToText does not accept special characters, but arg are already converted, so  
-    // some tokens might be special characters (e.g. integral sign, alpha, etc.).
-    const outputFunc = (arg, initialCommand) => {
-        if (argNums > arg.length) {
-            mistakes(input+"{}".repeat(arg.length), undefined, "Missing arguments: "+arg.length+" instead of "+argNums+".");
+    const hasDefault = (optionalDefault !== undefined) && (optionalDefault !== null) && (optionalDefault !== "");
+    customMacros[input] = {
+        argNums: argNums,
+        optional: (hasDefault) ? tokenize(optionalDefault + " ", true).slice(1, -1).filter((t) => t !== "") : undefined,
+        body: body
+    };
+    // The name is not in the dictionary any more than any other command with arguments
+    delete fullDict[input];
+};
+
+function nextToken(tokens, i) {
+    // The first token from i on that is not a space, as in LaTeX, where spaces mean nothing
+    // between a command and its arguments
+    while ((tokens[i] === " ") || (tokens[i] === "")) {
+        ++i;
+    };
+    return i;
+};
+
+function closingToken(tokens, i, closing) {
+    // Where what starts at tokens[i] ends, curly brackets inside it included
+    // Returns -1 if it never does
+    let depth = 0;
+    for (let j=i+1; j<tokens.length; j++) {
+        if (tokens[j] === specialTokens.startArgument) {
+            ++depth;
+        } else if (tokens[j] === specialTokens.endArgument) {
+            if ((depth === 0) && (closing === specialTokens.endArgument)) {
+                return j;
+            } else if (depth === 0) {
+                return -1;  // A '}' that closes something opened before the '['
+            };
+            --depth;
+        } else if ((tokens[j] === closing) && (depth === 0)) {
+            return j;
+        } else if ((tokens[j] === specialTokens.endMathmode) || (tokens[j] === specialTokens.startMathmode)) {
+            return -1;
         };
-        // Works on a copy, since outputFunc is called once per use of the command
-        let liveTokens = [...tokens];
-        for (let i=0; i<liveTokens.length; ++i) {
-            if (liveTokens[i][0] === "#") {
-                let num = parseInt(liveTokens[i].substring(1));
-                if (num <= argNums) {
-                    liveTokens.splice(i,1,...arg[num-1]);
+    };
+    return -1;
+};
+
+function fillIn(body, args) {
+    // The output of a command with every '#i' replaced by what was given as argument i
+    // '##' is how a '#' is written
+    let filled = [];
+    for (let i=0; i<body.length; i++) {
+        if ((body[i] === "#") && (body[i+1] === "#")) {
+            filled.push("#");
+            ++i;
+        } else if ((body[i] === "#") && (/^[1-9]$/.test(body[i+1]))) {
+            filled.push(...(args[Number(body[i+1])-1] ?? []));
+            ++i;
+        } else {
+            filled.push(body[i]);
+        };
+    };
+    return filled;
+};
+
+function expandMacros(tokens, macros) {
+    // Replaces every command the user built with arguments by what it stands for, in math mode
+    // What is given to it is not converted yet, so '\\norm{\\alpha}' is '\\|\\alpha\\|' when
+    // tokensToText sees it, which is the only way '\\mathbf{#1}' can work
+    // What a command is replaced with is read again, so a command can use another one
+    if (Object.keys(macros).length === 0) {
+        return tokens;
+    };
+    tokens = [...tokens];
+    let out = [];
+    let mathmode = false;
+    let expansions = 0;
+    let i = 0;
+    while (i < tokens.length) {
+        const token = tokens[i];
+        if (token === specialTokens.startMathmode) {
+            mathmode = true;
+        } else if (token === specialTokens.endMathmode) {
+            mathmode = false;
+        };
+        if ((!mathmode) || !(Object.hasOwn(macros, token))) {
+            out.push(token);
+            ++i;
+            continue;
+        };
+        if (++expansions > maxExpansions) {
+            mistakes(token, undefined, "Replaced more than " + maxExpansions + " times. Does it use itself?");
+            out.push(...tokens.slice(i));
+            break;
+        };
+        const macro = macros[token];
+        let args = [];
+        let j = i + 1;
+        let k;
+        if (macro.optional !== undefined) {
+            k = nextToken(tokens, j);
+            const end = (tokens[k] === "[") ? closingToken(tokens, k, "]") : -1;
+            if (end !== -1) {
+                args.push(tokens.slice(k+1, end));
+                j = end + 1;
+            } else {
+                args.push(macro.optional);
+            };
+        };
+        while (args.length < macro.argNums) {
+            k = nextToken(tokens, j);
+            if (tokens[k] === specialTokens.startArgument) {
+                const end = closingToken(tokens, k, specialTokens.endArgument);
+                if (end === -1) {
+                    break;
                 };
+                args.push(tokens.slice(k+1, end));
+                j = end + 1;
+            } else if (bracelessArg(tokens[k])) {
+                // Without curly brackets, the argument is the next character or command
+                args.push([tokens[k]]);
+                j = k + 1;
+            } else {
+                break;
             };
         };
-        return [tokensToText(liveTokens, fullDict, {}, (t) => {return t;}, false).concat(extraArgs(arg.slice(argNums), initialCommand))];
+        if (args.length < macro.argNums) {
+            mistakes(token + "{}".repeat(args.length), undefined,
+                     "Missing arguments: " + args.length + " instead of " + macro.argNums + ".");
+        };
+        tokens.splice(i, j - i, ...fillIn(macro.body, args));
     };
-    return outputFunc;
+    return out;
 };
 
 function newCommand(fullDict, argNums, input, output) {
     // Only add the command if its name is not already defined
-    if (Object.hasOwn(fullDict, input)) {
+    // Called without arguments only: one with arguments goes to defineMacro()
+    if ((Object.hasOwn(fullDict, input)) || (Object.hasOwn(customMacros, input))) {
         mistakes("Settings", undefined, input + " is already defined. Use '\\renewcommand' instead.");
     } else {
-        let outNoSpace = output.replace(/ /g, "");
-        let outputSymbol;
-        if (argNums == 0) {
-            if (typeof fullDict[outNoSpace] == "function") {
-                outputSymbol = fullDict[outNoSpace];
-            } else {
-                // buildAllCommands ends the output with a space so that a command sitting at
-            // the end of it is recognised as finished. That space is punctuation for the
-            // parser, not something the user asked for, so it comes back off here: left
-            // on, the value is two characters rather than one and 'x^' can find no
-            // superscript for it
-            outputSymbol = tokensToText(tokenize(output, true), fullDict, {}, (t) => {return t;}, false).replace(/ $/, "");
-            };
-        } else {
-            outputSymbol = buildCommandWithArgs(fullDict, argNums, input, output);
-        };
-        fullDict[input] = outputSymbol;
+        fullDict[input] = commandWithoutArgs(fullDict, output);
     };
     return fullDict;
 };
 
 function renewCommand(fullDict, argNums, input, output) {
     // Overrides existing command if needed, if not it creates it (like newCommand)
-    let outNoSpace = output.replace(/ /g, "");
-    let outputSymbol;
-    if (argNums == 0) {
-        if (typeof fullDict[outNoSpace] == "function") {
-            outputSymbol = fullDict[outNoSpace];
-        } else {
-            // buildAllCommands ends the output with a space so that a command sitting at
-            // the end of it is recognised as finished. That space is punctuation for the
-            // parser, not something the user asked for, so it comes back off here: left
-            // on, the value is two characters rather than one and 'x^' can find no
-            // superscript for it
-            outputSymbol = tokensToText(tokenize(output, true), fullDict, {}, (t) => {return t;}, false).replace(/ $/, "");
-        };
-    } else {
-        outputSymbol = buildCommandWithArgs(fullDict, argNums, input, output);
-    };
-    fullDict[input] = outputSymbol;
+    fullDict[input] = commandWithoutArgs(fullDict, output);
     return fullDict;
+};
+
+function commandWithoutArgs(fullDict, output) {
+    // What newCommand and renewCommand put in the dictionary
+    let outNoSpace = output.replace(/ /g, "");
+    if (typeof fullDict[outNoSpace] == "function") {
+        return fullDict[outNoSpace];
+    };
+    // buildAllCommands ends the output with a space so that a command sitting at
+    // the end of it is recognised as finished. That space is punctuation for the
+    // parser, not something the user asked for, so it comes back off here: left
+    // on, the value is two characters rather than one and 'x^' can find no
+    // superscript for it
+    // A command with arguments the user built before this one can be used in it
+    return tokensToText(expandMacros(tokenize(output, true), customMacros), fullDict, {}, (t) => {return t;}, false).replace(/ $/, "");
 };
 
 function declareMathOperator(fullDict, argNums, input, output) {
