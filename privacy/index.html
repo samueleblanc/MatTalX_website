@@ -3,6 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="../css/header.css">
+        <link rel="stylesheet" href="../css/site.css">
         <link rel="stylesheet" href="../css/legal.css">
         <link rel="icon" type="image/png" sizes="32x32" href="../images/mattalx_favicon32.png">
         <link rel="icon" type="image/png" sizes="48x48" href="../images/mattalx_favicon48.png">
@@ -20,41 +22,61 @@
         <title>MatTalX Privacy</title>
     </head>
     <body>
-        <header><a href="../"><img alt="MatTalX logo" id="logo" src="../images/mattalx_logo_nobg_dark.png"></a></header>
-        <br>
-        <h1>Privacy policy</h1>
-        <p>MatTalX keeps what you write and how you like it set up. It makes <b>no network requests of any kind</b>: there is no
-        server behind it and nothing is sent to us. The only addresses in it are the Documentation and GitHub links, which open
-        a tab when you click them.</p>
+        <div id="hero">
+            <header>
+                <a href="../" id="logo"><img src="../images/mattalx_logo_nobg_dark.png" width="800" height="240" alt="MatTalX, back to the home page"></a>
+                <nav aria-label="Site">
+                    <a href="../">Home</a>
+                    <a href="../docs/">Docs</a>
+                    <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="../images/github_dark.png" width="256" height="256" alt="GitHub"></a>
+                </nav>
+            </header>
+            <h1>Privacy policy</h1>
+        </div>
+        <main>
+            <p>MatTalX keeps what you write and how you like it set up. It makes <b>no network requests of any kind</b>: there is no
+            server behind it and nothing is sent to us. The only addresses in it are the Documentation and GitHub links, which open
+            a tab when you click them.</p>
 
-        <h2>What is kept</h2>
-        <p>The text left in the first box, so that you can change tabs and carry on where you were. The settings: 'Adjust spaces',
-        'Mathematical font', 'Math mode', dark mode, the font and its size, the copy shortcuts, and whether the completion button
-        and the main symbols are shown. And the commands you have built, whether with <i>\newcommand</i>, <i>\renewcommand</i>,
-        <i>\DeclareMathOperator</i> or <i>\DeclareUnicodeCharacter</i>.</p>
+            <h2>What is kept</h2>
+            <p>The text left in the first box, so that you can change tabs and carry on where you were. The settings: 'Adjust spaces',
+            'Adjust formatting', 'Mathematical font', 'Math mode', dark mode, the font and its size, the copy shortcuts, and whether
+            the completion button and the main symbols are shown. And the commands you have built, whether with <code>\newcommand</code>, <code>\renewcommand</code>,
+            <code>\DeclareMathOperator</code> or <code>\DeclareUnicodeCharacter</code>. MatTalX also remembers which version it was
+            updated from and which release notes you have read, to show you what is new only once.</p>
 
-        <h2>Where it is kept</h2>
-        <p>On Firefox, in the add-on's storage on this device. On Chrome, in the extension's <i>sync</i> storage: if you are signed
-        in to Chrome with syncing turned on, Google carries it to your other Chrome installs, the way it carries your bookmarks.
-        With syncing off it stays on the device. Either way it never reaches us.</p>
+            <h2>Where it is kept</h2>
+            <p>On Firefox, in the add-on's storage on this device. On Chrome, the settings and your commands are in the
+            extension's <i>sync</i> storage: if you are signed in to Chrome with syncing turned on, Google carries them to your other
+            Chrome installs, the way it carries your bookmarks. With syncing off they stay on the device. The text in the first box and
+            the release notes you have read stay on the device either way. Versions before 3.0.1 kept that text in <i>sync</i> storage
+            too, and the last copy they saved may still be there. None of it ever reaches us.</p>
 
-        <h2>The permissions</h2>
-        <p>MatTalX asks for two <i>permissions</i><sup><a href="https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions" target="_blank">[1]</a></sup>
-        on Firefox and three on Chrome. <i>Storage</i><sup><a href="https://developer.chrome.com/docs/extensions/reference/storage/" target="_blank">[2]</a></sup>,
-        to keep all of the above. <i>activeTab</i><sup><a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab" target="_blank">[3]</a></sup>,
-        and on Chrome <i>scripting</i>, for the two shortcuts that work inside a page. MatTalX can touch no page until you press
-        Alt+Shift+W or Alt+Shift+C; pressing one gives it the tab you are on, that once. It then reads the field you are writing in,
-        all of it or only what you have selected, converts it and writes it back. There is no content script, so nothing of MatTalX
-        runs anywhere you have not asked it to.<br><br>
-        MatTalX <b>does NOT have access</b> to your browsing history, your other tabs, or pages you are not writing in.</p>
+            <h2>The permissions</h2>
+            <p>MatTalX asks for two <i>permissions</i><sup><a href="https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions" target="_blank">[1]</a></sup>
+            on Firefox and three on Chrome. <i>Storage</i><sup><a href="https://developer.chrome.com/docs/extensions/reference/storage/" target="_blank">[2]</a></sup>,
+            to keep all of the above. <i>activeTab</i><sup><a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab" target="_blank">[3]</a></sup>,
+            and on Chrome <i>scripting</i>, for the two shortcuts that work inside a page. MatTalX can touch no page until you press
+            Alt+Shift+W or Alt+Shift+C; pressing one gives it the tab you are on, that once. It then reads the field you are writing in,
+            all of it or only what you have selected, converts it and writes it back. There is no content script, so nothing of MatTalX
+            runs anywhere you have not asked it to.</p>
+            <p>MatTalX <b>does NOT have access</b> to your browsing history, your other tabs, or pages you are not writing in.</p>
 
-        <h2>mattalx.org</h2>
-        <p>The site loads nothing from anyone else and sets no cookies. The web version keeps the same things as the extension in
-        your browser's own storage, on your device, and sends them nowhere. The site is served by GitHub Pages, which, like any
-        web host, sees the requests it serves.</p>
-        <br><br>
-        <p id="refLinks">[1] <a href="https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions" target="_blank">https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions</a><br>
-        [2] <a href="https://developer.chrome.com/docs/extensions/reference/storage/" target="_blank">https://developer.chrome.com/docs/extensions/reference/storage/</a><br>
-        [3] <a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab" target="_blank">https://developer.chrome.com/docs/extensions/develop/concepts/activeTab</a></p>
+            <h2>mattalx.org</h2>
+            <p>The site loads nothing from anyone else and sets no cookies. The web version keeps the same things as the extension in
+            your browser's own storage, on your device, and sends them nowhere. The site is served by GitHub Pages, which, like any
+            web host, sees the requests it serves.</p>
+            <p id="refLinks">[1] <a href="https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions" target="_blank">https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions</a><br>
+            [2] <a href="https://developer.chrome.com/docs/extensions/reference/storage/" target="_blank">https://developer.chrome.com/docs/extensions/reference/storage/</a><br>
+            [3] <a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab" target="_blank">https://developer.chrome.com/docs/extensions/develop/concepts/activeTab</a></p>
+        </main>
+        <div id="closing">
+            <footer>
+                <a href="../">Home</a>
+                <a href="../web-version/">Demo</a>
+                <a href="../docs/">Docs</a>
+                <a href="../license/">License</a>
+            </footer>
+        </div>
     </body>
 </html>

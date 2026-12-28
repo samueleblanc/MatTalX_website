@@ -19,20 +19,31 @@ Versions:
 ## MatTalX repo
 <a href="https://github.com/samueleblanc/MatTalX" target="_blank">Here</a>
 
-## The slideshow on the home page
+## The home page
 
-`images/slide_*.png` are generated, not drawn. `tools/build-slides.py` reads
-`images/screenshot/` and makes each slide: a `_pre`/`_conv` pair becomes one picture with
-the shortcut drawn between its halves, and `subset_*.webm` becomes one picture with three
-of its frames and the two shortcuts named beside them. Everything is padded to the same
-1280x680, so the page keeps its height as you click through.
+The converter at the top is `js/home.js` calling `js/core.js`, with the extension's default
+settings. The panels below it are HTML, not pictures, and each shows what MatTalX really gives,
+so check them against the converter after changing one.
 
-```
-python3 tools/build-slides.py
-```
+`js/browser.js` finds the visitor's browser, and `css/site.css` makes that browser's install link
+the large button. The demo shares both files.
 
-Re-run it after replacing anything in `images/screenshot/`. It needs `gst-launch-1.0` for
-the recording, and Pillow.
+`video/mattalx_promo.mp4` is served from here rather than embedded from YouTube, because the
+privacy policy says that the site loads nothing from anyone else.
+
+## The stylesheets
+
+`css/header.css` is the bar at the top of every page and the site's greens. `css/site.css` is what
+the home page, the demo, the privacy policy, the licence and the 404 page share. Each page then
+has its own: `home.css`, `web-version.css`, `legal.css` for the privacy policy and the licence, a
+`<style>` in `404.html`, and `docs.css`, which does not use `site.css`.
+
+## The demo page
+
+`web-version/` draws the extension's popup as a box, `#popup`, at the size a browser gives it. What
+is inside follows the extension: its menu, its settings, and its own Dark mode switch. What is
+around it is the site's and stays green. Style the first in `css/web-version.css` and the second in
+`css/site.css`.
 
 ## The card shown when a link is shared
 

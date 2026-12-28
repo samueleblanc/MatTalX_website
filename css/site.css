@@ -1,0 +1,176 @@
+/*
+    What every page but the documentation shares: the colours, the text, the dark green
+    bands at the top and at the bottom, and the install buttons. The bar with the logo is in
+    header.css, which the documentation uses too and which has to be loaded with this.
+
+    The bands, and the panels that show MatTalX at work, are the dark green of the store
+    pictures in both colour schemes. Everything between them follows the scheme, through
+    the custom properties below.
+*/
+
+:root {
+    --ground: #ffffff;
+    --raised: #f1f6f4;
+    --ink: #16211d;
+    --ink-soft: #4f5e58;
+    --rule: #dfe5e2;
+    --link: #0a654d;
+    --code-ink: #234f42;
+    accent-color: #0f8867;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ground: #101715;
+        --raised: #18221f;
+        --ink: #e4ece8;
+        --ink-soft: #a3b2ac;
+        --rule: #2a3733;
+        --link: #22b98d;
+        --code-ink: #8fd9c1;
+    }
+}
+
+* { box-sizing: border-box; }
+html {
+    scrollbar-color: #0f8867 transparent;
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    margin: 0;
+    background-color: var(--ground);
+    color: var(--ink);
+    font: 18px/1.55 system-ui, 'Segoe UI', Tahoma, Verdana, sans-serif;
+}
+::selection {
+    background-color: #0f8867;
+    color: white;
+}
+a { color: var(--link); }
+:focus-visible {
+    outline: 3px solid var(--green-bright);
+    outline-offset: 2px;
+}
+h1, h2 {
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    margin: 0;
+}
+h2 { font-size: clamp(28px, 3.2vw, 38px); }
+h1 i, #closing h2 i {
+    font-family: Georgia, serif;
+    font-weight: 400;
+}
+code, .written {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    font-size: .92em;
+}
+code { color: var(--code-ink); }
+kbd {
+    display: inline-block;
+    padding: 1px 8px 2px;
+    border-radius: 5px;
+    background-color: white;
+    color: #16211d;
+    font: 700 .8em/1.6 system-ui, 'Segoe UI', sans-serif;
+    box-shadow: 0 2px 0 #b0bbb6, 0 0 0 1px #d5dcd9;
+}
+.keys {
+    white-space: nowrap;
+}
+.keys kbd { margin: 0 3px; }
+.keys kbd:first-child { margin-left: 1px; }
+.keys kbd:last-child { margin-right: 1px; }
+
+/* The top of the page */
+
+#hero, #closing {
+    background-color: var(--green-ground);
+    color: white;
+}
+#hero a:not(.install), #closing a:not(.install) { color: var(--green-mint); }
+#hero code { color: var(--green-mint); }
+#hero_grid, #demo, main, #closing {
+    padding-left: max(20px, calc((100% - 1140px) / 2));
+    padding-right: max(20px, calc((100% - 1140px) / 2));
+}
+#lede {
+    margin: 20px 0 28px;
+    font-size: 21px;
+    color: var(--green-pale);
+}
+
+/* The install links. Without a script all three stores are buttons. With one, <html> says
+   which browser this is: its own link stays a button and the others go under it, small */
+
+.installs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.install {
+    padding: 13px 26px;
+    border-radius: 9px;
+    background-color: var(--green-bright);
+    color: var(--green-black);
+    font-size: 18px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.install:hover { background-color: #3fcfa4; }
+.install[data-for=android], .install[data-for=demo] { display: none; }
+[data-browser=android] .install[data-for=android],
+[data-browser=firefox-android] .install[data-for=android],
+[data-browser=other] .install[data-for=demo] { display: block; }
+
+[data-browser] .installs::after {
+    /* A line break after the button: nothing in it, and as wide as the row */
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+}
+[data-browser] .installs::before {
+    content: "Also for";
+    order: 2;
+    font-size: 16px;
+    color: var(--green-pale);
+}
+[data-browser=android] .installs::before,
+[data-browser=firefox-android] .installs::before { content: "On a computer:"; }
+[data-browser=other] .installs::before { content: "The extension is for"; }
+[data-browser]:not([data-browser=chrome]) .install[data-for=chrome],
+[data-browser]:not([data-browser=firefox]) .install[data-for=firefox],
+[data-browser]:not([data-browser=edge]) .install[data-for=edge] {
+    order: 3;
+    padding: 4px 0;
+    background: none;
+    color: var(--green-mint);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: underline;
+}
+[data-browser]:not([data-browser=chrome]) .install[data-for=chrome] .verb,
+[data-browser]:not([data-browser=firefox]) .install[data-for=firefox] .verb,
+[data-browser]:not([data-browser=edge]) .install[data-for=edge] .verb { display: none; }
+
+/* The bottom of the page */
+
+#closing {
+    padding-top: 60px;
+    text-align: center;
+}
+#closing .installs {
+    justify-content: center;
+    margin-top: 26px;
+}
+footer {
+    margin-top: 52px;
+    padding: 18px 0 22px;
+    border-top: 1px solid var(--green-dim);
+    font-size: 16px;
+}
+footer a { margin: 0 12px; }
+
+@media (max-width: 550px) {
+    #lede { font-size: 19px; }
+}

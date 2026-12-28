@@ -1,5 +1,7 @@
 /*
-    The web version of MatTalX.
+    The web version of MatTalX: the extension's popup, drawn as a box on a page that
+    looks like the home page. What is around the box is in site.css, and only #popup
+    follows the palette below.
 
     Colours are declared once, as custom properties, in three places: :root for light,
     a prefers-color-scheme block for a system that asks for dark, and body.darkChosen /
@@ -9,13 +11,79 @@
     styles from popup.js; a page can just cascade.
 */
 
+/* The page around the popup */
+#hero { padding-bottom: 72px; }
+#demo { text-align: center; }
+h1 {
+    font-size: clamp(32px, 4vw, 44px);
+    margin-top: 12px;
+}
+#demo #lede { margin: 10px 0 24px; }
+main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 64px;
+    padding-bottom: 64px;
+}
+main > * { min-width: 0; }
+main p { margin: 16px 0 0; }
+#examples {
+    width: 100%;
+    border-collapse: collapse;
+}
+#examples th, #examples td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+}
+#examples th {
+    color: var(--ink-soft);
+    font-size: 15px;
+    font-weight: 500;
+}
+#examples td:first-child { overflow-wrap: anywhere; }
+#examples td + td {
+    width: 45%;
+    font-size: 21px;
+    white-space: nowrap;
+}
+@media (max-width: 860px) {
+    main {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding-top: 48px;
+        padding-bottom: 48px;
+    }
+}
+#why {
+    margin: 12px 0 0;
+    color: var(--green-pale);
+}
+
 /* Position and size */
+#popup {
+    /* What a browser gives the extension: 700 wide in popup_style.css, with the 8px a page
+       has around it, and as high as its contents. Narrower on a window that has no room */
+    position: relative;
+    width: 716px;
+    max-width: 100%;
+    min-height: 465px;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 18px 60px #0009;
+    text-align: left;
+    font: 16px/normal 'Times New Roman', Times, serif;
+}
 #body {
     margin: auto;
-    width: 80%;
-    padding: 1%;
+    width: 82%;
+    padding: 7px 3px;
 }
-header {
+#popup a { text-decoration: none; }
+#popup_header {
     margin-left: 10px;
     margin-right: 10px;
 }
@@ -23,34 +91,37 @@ header {
     position: relative;
     float: right;
 }
-a {
-    text-decoration: none;
-}
 .infoDiv:hover .dropdownInfo {
     text-align: left;
     display: block;
     padding: 8px;
 }
-.suggestion {
-    display: inline-block;
-    position: relative;
+#text_in {
+    display: block;
 }
-body {
-    /* No floor. The popup needs one because a popup is sized by its contents; a page is
-       sized by the window, and a phone is narrower than any floor worth setting */
-    height: auto;
+.suggestion {
+    /* The room between the first box and the buttons. Given a height because browsers do not
+       agree on what an empty box in a line of text takes: Firefox gave it nothing, and the
+       buttons touched the box above */
+    position: relative;
+    height: 22px;
+}
+.suggestion + br {
+    display: none;
 }
 #text_in {
     border-radius: 4px;
     width: 100%;
-    height: 100px;
+    height: 108px;
+    padding: 2px;
     font-size: 14px;
     text-decoration: none;
 }
 #text_out {
     border-radius: 4px;
     width: 100%;
-    height: 100px;
+    height: 108px;
+    padding: 2px;
     font-size: 15px;
     text-decoration: none;
 }
@@ -65,11 +136,9 @@ body {
 }
 #docs,
 #git,
-#chromeext,
-#firefoxadd,
-#edgeext,
 #settingsBtn,
 #adjustSpaces,
+#adjustFormatting,
 #changeFont,
 #changeMode {
     display: block;
@@ -91,11 +160,8 @@ body {
    background: 16px at the left, with the text pushed clear of it */
 #settingsBtn,
 #docs,
-#git,
-#chromeext,
-#firefoxadd,
-#edgeext {
-    padding-left: 30px;
+#git {
+    padding: 8px 8px 8px 30px;
     background-repeat: no-repeat;
     background-position: 8px center;
     background-size: auto 16px;
@@ -103,9 +169,6 @@ body {
 #settingsBtn { background-image: url("../images/setting.png"); }
 #docs        { background-image: url("../images/documentation.png"); }
 #git         { background-image: url("../images/github.png"); }
-#chromeext   { background-image: url("../images/chromelogo.png"); }
-#firefoxadd  { background-image: url("../images/firefoxlogo.png"); }
-#edgeext     { background-image: url("../images/edgelogo.png"); }
 
 .settingHint {
     /* Says what the checkbox above does. Takes its colour from the row it sits in,
@@ -164,6 +227,12 @@ input[type=button].symbolBtn {
     height: fit-content;
     border-radius: 5px;
     position: absolute;
+    top: 18px;
+    left: 0;
+    z-index: 1;
+    /* A long list scrolls here rather than running off the popup */
+    max-height: 230px;
+    overflow-y: auto;
 }
 tr, td {
     border-collapse: collapse;
@@ -189,13 +258,12 @@ tr, td {
 
 /* Settings */
 #settingsBox {
+    /* Over the popup, as in the extension, and not over the page */
     display: none;
-    position: fixed;
+    position: absolute;
     z-index: 2;
-    width: 100%;
-    height: 100%;
-    left: 0;
-    top: 0;
+    inset: 0;
+    border-radius: inherit;
     overflow: auto;
 }
 #settingsContent {
@@ -203,9 +271,8 @@ tr, td {
     display: block;
     padding: 12px;
     border-radius: 5px;
-    width: 70%;
-    max-width: 640px;
-    height: 80%;
+    width: 74%;
+    height: 84%;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -216,6 +283,11 @@ tr, td {
 #settingsContent h2,
 #settingsContent h4 {
     text-align: center;
+    letter-spacing: normal;
+}
+#settingsContent h2 {
+    margin: 16px 0;
+    font-size: 21px;
 }
 #settingsContent span {
     display: block;
@@ -255,6 +327,41 @@ tr, td {
        extension undoes this with an inline style per bracket, from popup.js */
     display: inline;
 }
+/* Each command is a block of two rows, set apart by an empty row and a ground of its own,
+   so it is clear which rows go together. The same layout as the extension's */
+#commandsBuilt {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+#commandsBuilt tr.commandGap td {
+    height: 10px;
+    padding: 0;
+}
+#commandsBuilt tr.commandMain td {
+    padding: 6px 4px 2px 4px;
+    background-color: var(--button-ground);
+}
+#commandsBuilt tr.commandArgs td {
+    padding: 2px 4px 6px 4px;
+    background-color: var(--button-ground);
+}
+#commandsBuilt tr.commandMain td:first-child { border-top-left-radius: 6px; }
+#commandsBuilt tr.commandMain td:last-child { border-top-right-radius: 6px; }
+#commandsBuilt tr.commandArgs td:first-child { border-bottom-left-radius: 6px; }
+#commandsBuilt tr.commandArgs td:last-child { border-bottom-right-radius: 6px; }
+#commandsBuilt .commandName,
+#commandsBuilt .commandOutput {
+    width: calc(100% - 22px);   /* The room of the two brackets around it */
+    box-sizing: border-box;
+}
+#commandsBuilt tr.commandMain td,
+#commandsBuilt tr.commandArgs td { white-space: nowrap; }
+#commandsBuilt .commandNumArgs { width: 3em; }
+#commandsBuilt .commandDefault { width: 4em; }
+#commandsBuilt .commandDelete {
+    font-size: 18px;
+    padding: 5px;
+}
 
 /* Title */
 #title_container {
@@ -264,47 +371,22 @@ tr, td {
 }
 #title_light,
 #title_dark {
-    /* Sized by height, so the header stays put whatever width the window is.
+    /* Sized by height, so the header stays put whatever width the popup is.
        Width follows from the file's own 800x240 */
-    height: 90px;
+    height: 60px;
     width: auto;
-    margin-right: 14px;
+    margin-right: 12px;
 }
 #subtitle {
-    font-size: 20px;
+    font-size: 19px;
     font-family: Helvetica, Arial, sans-serif;
 }
-
-.box {
-    width: 30%;
-    margin: 2% 10%;
-    padding: 7px;
-    border-radius: 7px;
-    text-align: center;
-}
-.availableText {
-    padding: 15px;
-    font-size: 20px;
-}
-.storelogo {
-    /* Three logos have to fit on one row of the box. The padding is a percentage of the
-       box too, so the row stays 90% of it at every width; at 20px it was fixed, and
-       between about 700px and 1000px the three came to more than the box and Edge wrapped
-       onto a line of its own */
-    width: 22%;
-    padding: 4%;
-    opacity: 85%;
-}
-.storelogo:hover {
-    opacity: 100%;
-}
-
 
 /* Colors and style */
 
 /* The light palette. Every colour on the page comes from one of these, so the three
    ways of choosing a theme below only have to redeclare the values */
-:root {
+#popup {
     --ground: white;
     --ink: black;
     --field-ink: black;
@@ -320,28 +402,18 @@ tr, td {
     --veil: rgba(245, 245, 245, 0.7);
     --panel-ground: whitesmoke;
     --input-ground: white;
-    --grey-box: lightgrey;
     --accent: #0f8867;
-    --link: #0a654d;
 
     /* Which of the two logos and which question mark are shown. A custom property can
        carry a 'display' as easily as a colour, and that keeps the swap with the theme
        rather than in a second set of rules */
     --light-art: inline-block;
     --dark-art: none;
-
-    accent-color: #0f8867;
-}
-::selection {
-    background-color: #0f8867;
-}
-html {
-    scrollbar-color: #0f8867 transparent;
 }
 
 /* A system asking for dark, unless the switch in Settings has asked for light */
 @media (prefers-color-scheme: dark) {
-    body:not(.lightChosen) {
+    body:not(.lightChosen) #popup {
         --ground: #14181a;
         --ink: whitesmoke;
         --field-ink: whitesmoke;
@@ -357,16 +429,14 @@ html {
         --veil: rgba(31, 31, 31, 0.7);
         --panel-ground: rgb(31, 31, 31);
         --input-ground: rgb(43, 42, 42);
-        --grey-box: #1a1e20;
         --accent: #22b98d;
-    --link: #22b98d;
         --light-art: none;
         --dark-art: inline-block;
     }
 }
 
 /* The switch in Settings, which has the last word in both directions */
-body.darkChosen {
+body.darkChosen #popup {
     --ground: #14181a;
     --ink: whitesmoke;
     --field-ink: whitesmoke;
@@ -382,9 +452,7 @@ body.darkChosen {
     --veil: rgba(31, 31, 31, 0.7);
     --panel-ground: rgb(31, 31, 31);
     --input-ground: rgb(43, 42, 42);
-    --grey-box: #1a1e20;
     --accent: #22b98d;
-    --link: #22b98d;
     --light-art: none;
     --dark-art: inline-block;
 }
@@ -404,13 +472,13 @@ body.lightChosen #docs        { background-image: url("../images/documentation.p
 body.lightChosen #git         { background-image: url("../images/github.png"); }
 
 /* Everything below reads the palette and never names a colour of its own */
-body {
+#popup {
     background-color: var(--ground);
     color: var(--ink);
 }
 #title_light  { display: var(--light-art); }
 #title_dark   { display: var(--dark-art); opacity: 85%; }
-#subtitle     { color: var(--link); }
+#subtitle     { color: var(--accent); }
 #text_in,
 #text_out {
     color: var(--field-ink);
@@ -441,11 +509,9 @@ body {
 }
 #docs,
 #git,
-#chromeext,
-#firefoxadd,
-#edgeext,
 #settingsBtn,
 #adjustSpaces,
+#adjustFormatting,
 #changeFont,
 #changeMode {
     color: var(--ink);
@@ -453,11 +519,9 @@ body {
 }
 #docs:hover,
 #git:hover,
-#chromeext:hover,
-#firefoxadd:hover,
-#edgeext:hover,
 #settingsBtn:hover,
 #adjustSpaces:hover,
+#adjustFormatting:hover,
 #changeFont:hover,
 #changeMode:hover {
     background-color: var(--menu-hover);
@@ -512,9 +576,6 @@ tr, td {
 #settingsContent select {
     color: var(--ink);
     background-color: var(--input-ground);
-}
-.grey {
-    background-color: var(--grey-box);
 }
 
 /* Asks how wide the window is, not how wide the screen is. 'max-device-width' is out of
@@ -576,11 +637,9 @@ tr, td {
     }
     #docs,
     #git,
-    #chromeext,
-    #firefoxadd,
-    #edgeext,
     #settingsBtn,
     #adjustSpaces,
+    #adjustFormatting,
     #changeFont,
     #changeMode {
         font-size: 16px;
@@ -589,24 +648,13 @@ tr, td {
     }
     .dropdownInfo {
         /* The menu opens against the right edge, so it has to stop at the left one */
-        max-width: calc(100vw - 24px);
+        max-width: calc(100vw - 72px);
     }
     #completion button {
-        max-width: calc(100vw - 40px);
+        max-width: calc(100vw - 80px);
     }
     #settingsContent {
         width: 92%;
         height: 88%;
-    }
-    .box {
-        width: 80%;
-    }
-    .availableText {
-        padding: 15px;
-        font-size: 20px;
-    }
-    .storelogo {
-        width: 22%;
-        padding: 4%;
     }
 }

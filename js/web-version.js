@@ -46,8 +46,9 @@ const symbolButtons = [...document.getElementsByClassName("symbolBtn")];
 // Originally hidden
 const completionPopup = document.getElementById("completion");
 
-// The three in the dropdown
+// The four in the dropdown
 const spacesButton = document.getElementById("adjust");
+const adjustFormattingButton = document.getElementById("formatting");
 const changeFontButton = document.getElementById("mathFont");
 const changeModeButton = document.getElementById("mathMode");
 
@@ -71,6 +72,9 @@ const commandsBuilt = document.getElementById("commandsBuilt");
 // First and second text box
 const textIn = document.getElementById("text_in");
 const textOut = document.getElementById("text_out");
+
+// The box drawn as the extension's popup, with the page around it
+const popup = document.getElementById("popup");
 
 const mistakesBox = document.getElementById("mistakes");
 
@@ -104,6 +108,7 @@ const touchScreen = (window.matchMedia) ?
 const defaults = {
     box1 : firstExample,
     spaces : true,
+    formatting : false,               // Off, so a line break stays where the user put it
     font : true,
     mode : false,                     // Off, so '$', '\(' and '\[' say where the maths is
     dark_mode : prefersDarkMode,
@@ -114,7 +119,7 @@ const defaults = {
     copy_output_key : "Alt",
     copy_output_letter : "O",
     main_symbols : touchScreen,       // '$', '\\', '{' and '}', hard to reach on a phone
-    built_commands : []               // Array of {type, newInput, output}
+    built_commands : []               // Array of {type, newInput, numArgs, optionalDefault, output}
 };
 
 
@@ -142,6 +147,7 @@ function settingsFromBox() {
     return {
         box1 : textIn.value,
         spaces : spacesButton.checked,
+        formatting : adjustFormattingButton.checked,
         font : changeFontButton.checked,
         mode : changeModeButton.checked,
         dark_mode : darkMode.checked,
@@ -167,9 +173,10 @@ function saveSettings() {
 function applyStoredSettings() {
     const settings = loadSettings();
 
-    // The first box and the three checkboxes of the dropdown
+    // The first box and the four checkboxes of the dropdown
     textIn.value = settings.box1;
     spacesButton.checked = settings.spaces;
+    adjustFormattingButton.checked = settings.formatting;
     changeFontButton.checked = settings.font;
     changeModeButton.checked = settings.mode;
 
@@ -336,88 +343,143 @@ function closeSettings() {
 
 /** Build commands and operators **/
 
-function buildNewCommand() {
-    // Adds a command (one row) to the 'commandsBuilt' table
-    // The cells are laid out the way storeCommands() reads them back: the type, then the
-    // name, then what it gives, then the button that removes the row
-    commandsBuilt.style.display = "block";
+function buildNewCommand(stored=undefined) {
+    // Adds a command to the 'commandsBuilt' table, empty or as it was saved
+    // Laid out as in the extension, on two rows kept together in a tbody: the type, the
+    // name and the delete button, then the arguments and what it gives
+    commandsBuilt.style.display = "table";
 
-    const row = document.createElement("tr");
-
-    // Curly brackets around the fields, to mimic the style of \newcommand{}{}
-    const wrapped = (input) => {
+    const bracket = (text) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        return span;
+    };
+    const cellOf = (...contents) => {
         const cell = document.createElement("td");
-        const left = document.createElement("span");
-        const right = document.createElement("span");
-        left.textContent = "{";
-        right.textContent = "}";
-        cell.append(left, input, right);
+        cell.append(...contents);
         return cell;
     };
+    const rowOf = (className, ...cells) => {
+        const row = document.createElement("tr");
+        row.className = className;
+        row.append(...cells);
+        return row;
+    };
+    const fieldOf = (className, label, type="text") => {
+        const field = document.createElement("input");
+        field.type = type;
+        field.className = className;
+        field.title = label;
+        field.setAttribute("aria-label", label);
+        return field;
+    };
 
-    const typeCell = document.createElement("td");
-    const selectCmdType = document.createElement("select");
-    selectCmdType.className = "commandList";
+    const command = document.createElement("tbody");
+    command.className = "builtCommand";
+
+    const type = document.createElement("select");
+    type.className = "commandList commandType";
+    type.setAttribute("aria-label", "Kind of command");
     for (const name of ["\\newcommand", "\\renewcommand",
                         "\\DeclareMathOperator", "\\DeclareUnicodeCharacter"]) {
-        const option = document.createElement("option");
-        option.text = name;
-        option.value = name;
-        selectCmdType.add(option);
+        type.add(new Option(name, name));
     };
-    typeCell.appendChild(selectCmdType);
-    row.appendChild(typeCell);
 
     // The command name to be used, and what it gives
-    for (const width of ["80%", "80%"]) {
-        const field = document.createElement("input");
-        field.type = "text";
-        field.style.width = width;
-        field.style.display = "inline";
-        row.appendChild(wrapped(field));
-    };
+    const name = fieldOf("commandName", "Name of the command");
+    const output = fieldOf("commandOutput", "What it gives");
 
-    const deleteCell = document.createElement("td");
-    const deleteCommandBtn = document.createElement("input");
-    deleteCommandBtn.type = "button";
-    deleteCommandBtn.value = "☒";
-    deleteCommandBtn.style.fontSize = "18px";
-    deleteCommandBtn.style.padding = "5px";
-    deleteCommandBtn.addEventListener("click", () => {
-        row.remove();
-        if (commandsBuilt.rows.length === 0) {
+    // Number of arguments, then the default value that makes the first one optional, as in
+    // '\\newcommand{\\name}[2][default]{...}'. Left empty, every argument has to be given
+    const numArgs = fieldOf("commandNumArgs",
+                            "Number of arguments, used as #1, #2, ... in what it gives", "number");
+    numArgs.value = "0";
+    numArgs.min = "0";
+    numArgs.max = "9";
+    numArgs.step = "1";
+    const optionalDefault = fieldOf("commandDefault",
+        "Default value of #1, which makes it optional: written in square brackets when used");
+    optionalDefault.placeholder = "default";
+
+    const defaultField = document.createElement("span");
+    defaultField.append(bracket("["), optionalDefault, bracket("]"));
+    const argsFields = document.createElement("span");
+    argsFields.append(bracket("["), numArgs, bracket("]"), defaultField);
+
+    const showArgs = () => {
+        // Only \newcommand and \renewcommand take arguments, and a default is for an argument
+        argsFields.style.visibility = (canTakeArgs(type.value)) ? "visible" : "hidden";
+        defaultField.style.display = (Number(numArgs.value) > 0) ? "inline" : "none";
+    };
+    type.addEventListener("change", showArgs);
+    numArgs.addEventListener("input", showArgs);
+
+    const deleteBtn = document.createElement("input");
+    deleteBtn.type = "button";
+    deleteBtn.value = "☒";
+    deleteBtn.title = "Remove this command";
+    deleteBtn.className = "commandDelete";
+    deleteBtn.addEventListener("click", () => {
+        command.remove();
+        if (commandsBuilt.tBodies.length === 0) {
             commandsBuilt.style.display = "none";
         };
     });
-    deleteCell.appendChild(deleteCommandBtn);
-    row.appendChild(deleteCell);
 
-    commandsBuilt.appendChild(row);
+    if (stored !== undefined) {
+        type.value = stored.type;
+        name.value = stored.newInput;
+        // Saved before commands could take arguments, so it may have none
+        numArgs.value = String(stored.numArgs ?? 0);
+        optionalDefault.value = stored.optionalDefault ?? "";
+        output.value = stored.output;
+    };
+    showArgs();
+
+    // An empty row first, so there is more room between two commands than between the two
+    // rows of one
+    const gapCell = cellOf();
+    gapCell.colSpan = 3;
+    // Under the name and the delete button, so it has the room of both
+    const outputCell = cellOf(bracket("{"), output, bracket("}"));
+    outputCell.colSpan = 2;
+    command.append(
+        rowOf("commandGap", gapCell),
+        rowOf("commandMain", cellOf(type), cellOf(bracket("{"), name, bracket("}")), cellOf(deleteBtn)),
+        rowOf("commandArgs", cellOf(argsFields), outputCell)
+    );
+    commandsBuilt.appendChild(command);
+};
+
+function canTakeArgs(type) {
+    return (type === "\\newcommand") || (type === "\\renewcommand");
 };
 
 function buildStoredCommands(builtCommands) {
-    // Adds a row in the Settings box for each command the user built
-    for (let i=commandsBuilt.rows.length; i<builtCommands.length; i+=1) {
-        buildNewCommand();
-        commandsBuilt.rows[i].cells[0].children[0].value = builtCommands[i].type;
-        commandsBuilt.rows[i].cells[1].children[1].value = builtCommands[i].newInput;
-        commandsBuilt.rows[i].cells[2].children[1].value = builtCommands[i].output;
+    // Adds a block in the Settings box for each command the user built
+    for (let i=commandsBuilt.tBodies.length; i<builtCommands.length; i+=1) {
+        buildNewCommand(builtCommands[i]);
     };
 };
 
 function storeCommands() {
     // Loops on all the commands and returns an array containing all the info
     const commandsList = [];
-    for (let i=0; i<commandsBuilt.rows.length; i+=1) {
-        if (commandsBuilt.rows[i].cells[0].children[0].value !== undefined &&
-            commandsBuilt.rows[i].cells[1].children[1].value !== "" &&
-            commandsBuilt.rows[i].cells[2].children[1].value !== "")
-        {
-            commandsList.push({
-                type : commandsBuilt.rows[i].cells[0].children[0].value,
-                newInput : commandsBuilt.rows[i].cells[1].children[1].value,
-                output : commandsBuilt.rows[i].cells[2].children[1].value
-            });
+    for (const group of commandsBuilt.tBodies) {
+        const field = (name) => group.querySelector("." + name).value;
+        if ((field("commandName") !== "") && (field("commandOutput") !== "")) {
+            const type = field("commandType");
+            const numArgs = (canTakeArgs(type)) ? Number(field("commandNumArgs")) : 0;
+            const command = {
+                type : type,
+                newInput : field("commandName"),
+                numArgs : numArgs,
+                output : field("commandOutput")
+            };
+            if ((numArgs > 0) && (field("commandDefault") !== "")) {
+                command.optionalDefault = field("commandDefault");
+            };
+            commandsList.push(command);
         };
     };
     return commandsList;
@@ -524,6 +586,7 @@ function main() {
         mathMode : settings.mode,
         mathFont : settings.font,
         adjustSpaces : settings.spaces,
+        adjustFormatting : settings.formatting,
         customCommands : settings.built_commands
     });
 
@@ -561,7 +624,9 @@ window.addEventListener("click", (event) => {
             closeCompletion();
         };
     } else if (settingsBox.style.display === "block") {
-        if (event.target.id === "settingsBox") {
+        // Beside it is also anywhere on the page around the popup. The path is asked rather
+        // than the popup, since a button that removes its own row is no longer in either
+        if ((event.target.id === "settingsBox") || (!event.composedPath().includes(popup))) {
             closeSettings();
         };
     };

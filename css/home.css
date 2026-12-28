@@ -1,455 +1,351 @@
 /*
-    The home page.
-
-    Colours come from one set of custom properties, redeclared under prefers-color-scheme.
-    Before this the dark block set a whitesmoke background -- a light colour -- and never
-    set a text colour, so 'dark mode' was the light page with a slightly grey ground.
-
-    The .light / .dark classes still do what they always did: show one set of screenshots
-    or the other. The wordmark now uses the same pair, since the one drawn for a light
-    ground disappears against a dark one.
+    The home page. What it shares with the demo, colours included, is in site.css.
 */
 
-:root {
-    --ground: #ffffff;
-    --raised: #f5f7f6;
-    --ink: #16211d;
-    --ink-soft: #5c6b65;
-    --rule: #dfe5e2;
-    --accent: #0f8867;
-    --link: #0a654d;
-    --code-ink: #234f42;
-    --grey-box: lightgrey;
-    --button-ground: rgb(230, 229, 229);
-    --button-hover: lightgrey;
-    --arrow-veil: rgba(0, 0, 0, 0.4);
-    --band: #000000;
-    --cta-ground: #0a654d;
-    --cta-ink: #ffffff;
+h1 { font-size: clamp(42px, 5.4vw, 68px); }
+#hero_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 44px;
+    padding-bottom: 76px;
 }
-@media (prefers-color-scheme: dark) {
-    :root {
-        --ground: #14181a;
-        --raised: #1c2225;
-        --ink: #e4ece8;
-        --ink-soft: #9aa8a2;
-        --rule: #2a3336;
-        --accent: #22b98d;
-        --link: #22b98d;
-        --code-ink: #8fd9c1;
-        --grey-box: #232a2d;
-        --button-ground: rgb(53, 53, 53);
-        --button-hover: rgb(66, 66, 66);
-        --arrow-veil: rgba(255, 255, 255, 0.25);
-        --band: #000000;
-        --cta-ground: #22b98d;
-        --cta-ink: #14181a;
-    }
+#hero_grid > * { min-width: 0; }
+#trust {
+    margin: 24px 0 0;
+    font-size: 15px;
+    color: var(--green-pale);
 }
 
-body {
-    margin: auto;
-    background-color: var(--ground);
-    color: var(--ink);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* The converter */
+
+#converter {
+    padding: 24px;
+    border-radius: 20px;
+    background-color: var(--green-dim);
 }
-::selection {
-    background-color: var(--accent);
-    color: var(--ground);
-}
-html {
-    scrollbar-color: var(--accent) transparent;
-}
-a { color: var(--link); }
-header a, footer a { color: white; }
-header,
-footer {
-    background-color: var(--band);
-    text-align: right;
-}
-header input[type=button],
-footer input[type=button] {
-    background-color: var(--band);
-    border: none;
-    color: white;
-    padding: 15px;
+#converter label {
+    display: block;
+    margin-bottom: 10px;
     font-size: 16px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-weight: 500;
+    color: var(--green-pale);
 }
-header input[type=button]:hover,
-footer input[type=button]:hover {
-    background-color: rgb(51, 51, 51);
-}
-header a,
-footer a {
-    text-decoration: none;
-}
-/* A link in the band that carries a picture instead of a word. Padded and hovered like
-   the buttons beside it, so the row reads as one set of controls.
-   The mark is the whitesmoke one in both colour schemes, because the band itself is
-   black in both: --band is #000000 under light and under dark alike, and the black mark
-   would be invisible on it. If the band ever follows the scheme, this becomes a
-   <picture> with the two files that are already here */
-header .iconlink {
-    display: inline-block;
-    /* 13 above and below rather than 15, so that 22px of mark comes to the same height
-       as 16px of text with the buttons' own padding: the band keeps the height it had
-       and the hover areas match */
-    padding: 13px 15px;
-    line-height: 0;
-    vertical-align: middle;
-}
-header .iconlink img {
+#try_in {
     display: block;
-    width: 22px;
-    height: 22px;
-}
-header .iconlink:hover {
-    background-color: rgb(51, 51, 51);
-}
-.brandmark {
-    display: block;
-}
-.brandmark img {
-    display: block;
-    margin: auto;
-    width: 45%;
-    height: auto;
-}
-p {
-    margin: 2% 15%;
-}
-h1, h2, h3, ul, li {
-    margin: 2% 11%;
-}
-p, li{
-    font-size: 18px;
-}
-.slideshow {
-    position: relative;
-    margin: auto;
-}
-.slideshow .slide {
-    display: none;
-}
-.slideshow .slide.shown {
-    display: block;
-}
-.slideshow .slide img {
-    display: block;
-    margin: auto;
-    width: 60%;
-    height: auto;
-    border-radius: 5px;
-}
-#previous,
-#next {
-    cursor: pointer;
-    position: absolute;
-    top: 50%;
-    width: auto;
-    padding: 16px;
-    margin-top: -22px;
-    color: var(--ink);
-    font-weight: bold;
-    font-size: 18px;
-    transition: 0.5s ease;
-    border-radius: 4px;
-    user-select: none;
-}
-#previous {
-    left: 7%;
-}
-#next {
-    right: 7%;
-}
-#previous:hover, 
-#next:hover {
-    background-color: var(--arrow-veil);
-}
-.box {
-    margin: 2% 10%;
-    padding: 7px;
-    border-radius: 7px;
-}
-.grey {
-    background-color: var(--grey-box);
-}
-#exemples li {
-    text-align: center;
-    list-style: none;
-}
-#copy {
-    font-size: 14px;
-    font-family: Helvetica, Arial, sans-serif;
-    border: none;
-    border-radius: 5px;
-    padding: 8px;
-    min-width: 70px;
-    width: fit-content;
-    height: auto;
-    margin-left: 8px;
-    color: var(--ink);
-    background-color: var(--button-ground);
-}
-#copy:hover {
-    background-color: var(--button-hover);
-}
-#pics_block {
-    display: flex;
-    text-align: center;
-}
-#pics_block::after {
-    clear: both;
-}
-#pics_block h3 {
-    font-size: 20px;
-}
-#pics_block .cols {
-    flex: 50%;
-    padding: 10px;
-}
-#pics_block #before_twitter,
-#pics_block #after_twitter {
-    width: 70%;
-    height: auto;
-}
-#pics_block #messenger_chat {
     width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 12px;
+    background-color: white;
+    color: #16211d;
+    font: 18px/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    resize: vertical;
 }
-#pics_block .storelogo {
-    width: 20%;
-    padding: 20px;
+#try_answer {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px 14px 14px 16px;
+    border-radius: 12px;
+    background-color: var(--green-bright);
+    color: var(--green-black);
 }
-.storelogo {
-    opacity: 85%;
+#try_out {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.4em;
+    font-size: 25px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
-.storelogo:hover {
-    opacity: 100%;
-}
-#pics_block .availableText {
-    padding: 15px;
-    font-size: 20px;
-}
-#pics_block a {
+#converter button {
+    border: 0;
+    border-radius: 8px;
+    font: 600 15px/1.2 system-ui, 'Segoe UI', sans-serif;
     cursor: pointer;
 }
-#getMatTalXCellphone {
-    display: none;
+#try_copy {
+    min-width: 82px;
+    padding: 10px 14px;
+    background-color: var(--green-black);
+    color: white;
 }
-
-/* The install buttons, directly under the sentence that says what MatTalX is. The two
-   store logos live further down the page; up here they would be 159 KB of pictures for
-   two words, so these are text */
-#hero_install {
+#try_copy:hover { background-color: var(--green-ground); }
+#try_hint {
+    /* Keeps its line when it has nothing to say, so nothing moves while writing */
+    min-height: 1.5em;
+    margin: 8px 0;
+    font-size: 15px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+#examples {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin: 3% 11% 2%;
+    gap: 8px;
 }
-.install {
-    display: inline-block;
-    padding: 13px 22px;
-    border-radius: 7px;
-    font-size: 17px;
-    font-weight: 600;
-    text-decoration: none;
-    border: 1px solid transparent;
+#converter .example {
+    padding: 9px 14px;
+    background-color: var(--green-ground);
+    color: var(--green-mint);
 }
-.install.primary {
-    background-color: var(--cta-ground);
-    color: var(--cta-ink);
-}
-.install.primary:hover {
-    filter: brightness(1.1);
-}
-.install.secondary {
-    color: var(--link);
-    border-color: var(--rule);
-}
-.install.secondary:hover {
-    border-color: var(--accent);
-}
-.install:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-/* What someone wants to know before installing anything: what it costs, and what it
-   can see. Both answers are short and good, so they belong beside the button */
-#trust {
-    text-align: center;
+#converter .example:hover { background-color: var(--green-black); }
+#try_more {
+    margin: 16px 0 0;
     font-size: 15px;
-    color: var(--ink-soft);
-    margin: 0 11% 3%;
+    color: var(--green-pale);
 }
 
-/* Card titles, not the subject of the page: they are <h2> now, at the size they were */
-#getMatTalX h2,
-#getMatTalXCellphone h2 {
-    font-size: 2em;
-    margin-top: 2%;
-}
+/* The video */
 
-/* The recording. Centred on the page, and sitting closer to what is above and below it
-   than a box does, because it is one picture rather than a section of its own.
-   Margins between siblings collapse to the larger of the two, so the smaller gap has to
-   be asked for on the neighbours as well as here. The width comes down on a narrow
-   screen: the file is 581px wide and would otherwise make a phone scroll sideways */
-.video_example {
-    /* 92% so it keeps a margin on a phone like everything else on the page, and 581px
-       so it does not grow to the recording's own 839 on a wide screen */
-    width: 92%;
-    max-width: 581px;
-    margin: 1.5% auto;
+main { padding-top: 72px; }
+#video { text-align: center; }
+#player {
+    position: relative;
+    max-width: 900px;
+    margin: 28px auto 0;
 }
-.video_example video {
+#player video {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 16px;
+    background-color: var(--green-ground);
 }
-#trust:has(+ .video_example) {
-    margin-bottom: 1.5%;
+#play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 92px;
+    height: 92px;
+    transform: translate(-50%, -50%);
+    border: 0;
+    border-radius: 50%;
+    background-color: white;
+    box-shadow: 0 6px 30px #0007;
+    cursor: pointer;
 }
-.video_example + .box {
-    margin-top: 1.5%;
+#play:not([hidden])::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    left: 35px;
+    border-left: 30px solid var(--green-ground);
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+}
+#play:hover { background-color: var(--green-mint); }
+
+#on_youtube {
+    margin: 14px 0 0;
+    font-size: 16px;
 }
 
-/* A command, wherever one is named in the prose */
-code {
-    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-    font-size: 0.92em;
-    color: var(--code-ink);
-    white-space: nowrap;
+/* What it does: words on one side, a panel on the other */
+
+.feature {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
+    align-items: center;
+    margin-top: 88px;
 }
-.squiggle {
-    /* Was an inline style, and so could only ever be one colour */
-    text-decoration: underline wavy var(--accent) 1px;
+.feature > * { min-width: 0; }
+.feature:nth-of-type(odd) { grid-template-columns: 7fr 5fr; }
+.feature:nth-of-type(odd) .words { order: 1; }
+.words p { margin: 16px 0 0; }
+.art {
+    padding: 32px;
+    border-radius: 20px;
+    background-color: var(--green-ground);
+    color: white;
 }
-/* A key to press. Drawn as a key, so a shortcut reads as one at a glance */
-kbd {
-    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-    font-size: 0.88em;
-    padding: 2px 6px;
-    border: 1px solid var(--rule);
-    border-bottom-width: 2px;
-    border-radius: 4px;
-    background-color: var(--raised);
-    color: var(--ink);
-    white-space: nowrap;
+.art > * + * { margin-top: 18px; }
+.art > .keys {
+    display: block;
+    text-align: center;
 }
-#shortcut_list {
+.card {
+    padding: 16px 20px;
+    border-radius: 12px;
+    background-color: var(--green-dim);
+    color: var(--green-pale);
+}
+.card p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.card .given { font-size: 23px; }
+.card.field, .card.sent {
+    background-color: white;
+    color: #16211d;
+}
+.card.field code { color: inherit; }
+.card.bright {
+    background-color: var(--green-bright);
+    color: var(--green-black);
+}
+.card .mailhead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ffffff2e;
+    font-size: 14px;
+}
+.card.sent .mailhead {
+    border-color: #dde4e1;
+    color: #4f5e58;
+}
+.send {
+    display: block;
+    width: fit-content;
+    margin: 12px 0 0 auto;
+    padding: 6px 18px;
+    border-radius: 7px;
+    background-color: var(--green-bright);
+    color: var(--green-black);
+    font-size: 15px;
+    font-weight: 600;
+}
+.caret {
+    border-left: 2px solid #16211d;
+    margin-left: 1px;
+}
+.art .suggestions {
+    width: fit-content;
+    min-width: 220px;
+    margin: 8px 0 0;
+    padding: 6px;
+    border-radius: 10px;
+    background-color: white;
+    color: #16211d;
     list-style: none;
-    margin: 2% 6%;
 }
-#shortcut_list li {
-    margin: 10px 0;
+.suggestions li {
+    padding: 4px 12px;
+    border-radius: 6px;
+}
+.suggestions .chosen { background-color: #dfe5e2; }
+.art.tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.art.tiles > * { margin: 0; }
+.tile {
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--green-bright);
+    color: var(--green-black);
+}
+.tile code {
+    display: block;
+    padding: 9px 14px;
+    background-color: var(--green-dim);
+    color: var(--green-pale);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.tile .given {
+    display: block;
+    padding: 8px 14px;
+    font-size: 30px;
+    line-height: 1.4;
+}
+.art.phone { padding-bottom: 0; }
+.phone img {
+    display: block;
+    width: 100%;
+    max-width: 330px;
+    height: auto;
+    margin: 0 auto;
+}
+
+/* The questions */
+
+#faq { margin-top: 88px; }
+#questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 56px;
+    margin-top: 28px;
+}
+#questions > * { min-width: 0; }
+#questions h3 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.35;
+}
+#questions p { margin: 8px 0 0; }
+
+/* What is new, who it is for, and where to send ideas */
+
+#news {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 88px 0 72px;
+}
+#news section {
+    min-width: 0;
+    padding: 28px 32px 32px;
+    border-radius: 20px;
+    background-color: var(--raised);
+}
+#news h2 { font-size: 26px; }
+#news h3 {
+    margin: 20px 0 0;
     font-size: 18px;
 }
-#shortcuts_box p {
-    margin: 2% 6%;
+#news ul {
+    margin: 12px 0 0;
+    padding-left: 22px;
 }
-#new_in_three li {
-    margin: 8px 0;
+#news li { margin: 8px 0; }
+#news li::marker { color: #0f8867; }
+#news p { margin: 12px 0 0; }
+#news code { white-space: nowrap; }
+#news .longcode {
+    /* A whole \newcommand is wider than a phone, so this one may break over two lines */
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
-#new_in_three::marker,
-#new_in_three li::marker {
-    color: var(--accent);
-}
-#try_it_ex::marker, 
-#try_it_ex li::marker {
-    color: var(--accent);
-}
-#textEditor::marker {
-    content: "\\pi ";
-    font-family: monospace;
-    color: var(--accent);
-    font-size: 0.9em;
-}
-#makeOps::marker {
-    content: "\26CF  ";
-    color: var(--accent);
-}
-#muchMore::marker {
-    content: "...  ";
-    color: var(--accent);
-}
-#input_tryit::marker {
-    content: "∘  ";
-    color: var(--accent);
-}
-#output_tryit::marker {
-    content: "⇝ ";
-    color: var(--accent);
-}
+#suggest { margin-top: 32px; }
 
-/* MatTalX's own green, the same lines the popup and the web version carry, so selected
-   text and the scrollbar are the product's colour rather than the browser's default blue */
-:root {
-    accent-color: #0f8867;
+@media (max-width: 860px) {
+    #hero_grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding-top: 24px;
+        padding-bottom: 48px;
+    }
+    main { padding-top: 48px; }
+    .feature, .feature:nth-of-type(odd) {
+        /* The words first, whichever side they were on */
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin-top: 60px;
+    }
+    .feature:nth-of-type(odd) .words { order: 0; }
+    #faq { margin-top: 60px; }
+    #questions {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    #news {
+        grid-template-columns: 1fr;
+        margin: 60px 0 48px;
+    }
 }
-::selection {
-    background-color: #0f8867;
-}
-html {
-    scrollbar-color: #0f8867 transparent;
-}
-
-/* Asks how wide the window is, not how wide the screen is. 'max-device-width' is out of
-   the spec and reads the physical display, so a narrow window on a desktop never got
-   these rules and a phone got them even in a small window */
-@media only screen and (max-width: 550px) {
-    .brandmark img {
-        width: 90%;
-        height: auto;
-    }
-    h1, h2, h3, p, ul, li {
-        margin: 1% 4%;
-    }
-    .slideshow .img-slide {
-        width: 80%;
-        height: auto;
-    }
-    #previous,
-    #next {
-        padding: 10px;
-        font-size: 14px;
-    }
-    #previous {
-        left: 2%;
-    }
-    #next {
-        right: 2%;
-    }
-    #pics_block {
-        display: block;
-        text-align: center;
-    }
-    #pics_block .cols {
-        padding: 10px;
-    }
-    #pics_block #before_twitter,
-    #pics_block #after_twitter {
-        width: 90%;
-        height: auto;
-    }
-    #getMatTalX {
-        display: none;
-    }
-    #getMatTalXCellphone {
-        display: block;
-        text-align: center;
-    }
-    #getMatTalXCellphone .availableText {
-        padding: 15px;
-        font-size: 20px;
-    }
-    #getMatTalXCellphone .storelogo {
-        width: 20%;
-        padding: 20px;
-    }
-    #noCellphone {
-        display: none;
-    }
+@media (max-width: 550px) {
+    #converter, .art { padding: 18px; }
+    .art.phone { padding-bottom: 0; }
+    #news section { padding: 22px 20px 24px; }
+    #play { transform: translate(-50%, -50%) scale(.75); }
+    .tile .given { font-size: 25px; }
 }

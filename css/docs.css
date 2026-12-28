@@ -5,6 +5,8 @@
     860 quickly, and to let the symbols themselves be read. Unlike the rest of the site
     this page follows the reader's colour scheme, because it is the one page here anyone
     spends more than a minute on.
+
+    The bar at the top is the site's, from header.css.
 */
 
 :root {
@@ -17,7 +19,6 @@
     --link: #0a654d;
     --accent-soft: #e6f3ee;
     --code-ink: #234f42;
-    --header: #000000;
     --shadow: rgba(0,0,0,0.06);
 }
 @media (prefers-color-scheme: dark) {
@@ -31,8 +32,7 @@
         --link: #22b98d;
         --accent-soft: #16302a;
         --code-ink: #8fd9c1;
-        --header: #000000;
-        --shadow: rgba(0,0,0,0.4);
+            --shadow: rgba(0,0,0,0.4);
     }
 }
 
@@ -49,22 +49,8 @@ body {
 ::selection { background-color: var(--accent); color: var(--ground); }
 html { scrollbar-color: var(--accent) transparent; }
 
-/* Header, the same black band the rest of the site wears */
-header {
-    background-color: var(--header);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-right: 16px;
-}
-header #logo {
-    width: 200px;
-    padding-left: 10px;
-    display: block;
-}
-header #logo:hover { opacity: 80%; }
 #version {
-    color: #9aa8a2;
+    color: var(--ink-soft);
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
 }
@@ -286,7 +272,6 @@ body.searching #empty.shown { display: block; }
     }
     #toc a { break-inside: avoid; }
     .navhead { break-after: avoid; }
-    header #logo { width: 150px; }
     h1 { font-size: 30px; }
     ul.cmds { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }

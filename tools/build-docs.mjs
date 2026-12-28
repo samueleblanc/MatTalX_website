@@ -23,7 +23,7 @@ import { everyCommand } from "../js/completion.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const VERSION = "3.0.0";
+const VERSION = "3.2.0";
 
 /* ---------- what a command gives, straight from the suggestion box ---------- */
 
@@ -69,6 +69,9 @@ function sectionsOfMathDictionary() {
         const entry = line.match(/^\s*"((?:\\\\|[^"])+)"\s*:/);
         if (entry && current) { current.commands.push(entry[1].replace(/\\\\/g, "\\")); };
     };
+    // A note about where a few operators come from, not a section of its own to a reader
+    const ams = groups.findIndex((g) => g.name === "The AMS binary operators");
+    if (ams > 0) { groups[ams - 1].commands.push(...groups.splice(ams, 1)[0].commands); };
     return groups.filter((g) => g.commands.length > 0);
 };
 
@@ -195,7 +198,7 @@ const sections = [
 const prose = [
 { id : "start", title : "Getting started", html : `
 <p>MatTalX turns a LaTeX command into the Unicode character it stands for.
-<code>\\alpha</code> becomes 𝛼, <code>\\implies</code> becomes ⟹, <code>x^2</code> becomes 𝑥².
+<code>$\\alpha$</code> becomes 𝛼, <code>$\\implies$</code> becomes ⟹, <code>$x^2$</code> becomes 𝑥².
 The result is ordinary text, so it can be sent through anything that carries text: a
 message, an email, a commit message, a post.</p>
 <p>There are three ways to use it. In the popup, write in the first box and press
@@ -230,9 +233,10 @@ which is what you want when you are only writing mathematics and not otherwise.<
 leaves them alone afterwards, so a shortcut added in an update can start unbound. If one
 does nothing, open <b>Settings</b>: it lists what each is bound to, and has a button to
 the page where the browser lets you change them.</p>
-<p>Some editors keep their own copy of what you type and refuse to be written into —
-Google Docs, Notion, Slack and anything else built on a rich-text framework. In those,
-MatTalX converts and puts the result on your clipboard instead, and tells you it has.</p>
+<p>Some editors keep their own copy of what you type: 𝕏, Discord, Messenger, Slack and
+Reddit are the common ones. There, MatTalX pastes the converted text for you. If the editor
+refuses it, the text is on your clipboard, MatTalX tells you so, and
+<kbd>Ctrl</kbd>+<kbd>V</kbd> finishes the job.</p>
 ` },
 
 { id : "differences", title : "How it differs from LaTeX", html : `
@@ -252,10 +256,18 @@ a superscript cannot itself carry a superscript. Nor can
 <p>Under <b>Settings → Commands &amp; operators</b>, <b>Build</b> adds a row. Four kinds
 can be written:</p>
 <table class="cmds wide">
-    <tr><td class="cmd"><code>\\newcommand</code></td><td>A name of your own for something MatTalX already knows: <code>{\\reals}{\\mathbb R}</code>.</td></tr>
+    <tr><td class="cmd"><code>\\newcommand</code></td><td>A name of your own for something MatTalX already knows: <code>{\\reals}{\\mathbb R}</code>. It can take arguments, as below.</td></tr>
     <tr><td class="cmd"><code>\\renewcommand</code></td><td>The same, for a name MatTalX already uses, which yours then replaces.</td></tr>
-    <tr><td class="cmd"><code>\\DeclareMathOperator</code></td><td>An operator, which takes an argument: <code>{\\Exp}{\\mathbb E}</code> then gives 𝔼[𝑋] for <code>\\Exp{X}</code>.</td></tr>
+    <tr><td class="cmd"><code>\\DeclareMathOperator</code></td><td>An operator, which takes an argument: <code>{\\Exp}{\\mathbb E}</code> then gives 𝔼[𝑋] for <code>$\\Exp{X}$</code>.</td></tr>
     <tr><td class="cmd"><code>\\DeclareUnicodeCharacter</code></td><td>A character by its code point, for anything MatTalX has no name for.</td></tr>
+</table>
+<p><b>With arguments.</b> <code>\\newcommand</code> and <code>\\renewcommand</code> take up to
+nine. Write how many in the square brackets of the row, then <code>#1</code>, <code>#2</code>
+and so on where they go. Give the first one a default value and it becomes optional.</p>
+<table class="cmds wide">
+    <tr><td class="cmd"><code>{\\norm}[1]{\\|#1\\|}</code></td><td><code>$\\norm{x}$</code> gives <span class="sym">‖𝑥‖</span></td></tr>
+    <tr><td class="cmd"><code>{\\inner}[2]{\\langle #1, #2 \\rangle}</code></td><td><code>$\\inner{u}{v}$</code> gives <span class="sym">⟨𝑢,𝑣⟩</span></td></tr>
+    <tr><td class="cmd"><code>{\\ball}[2][1]{B_{#1}(#2)}</code></td><td><code>$\\ball{x}$</code> gives <span class="sym">𝐵₁(𝑥)</span>, and <code>$\\ball[r]{x}$</code> gives <span class="sym">𝐵ᵣ(𝑥)</span></td></tr>
 </table>
 <p>Your own commands are suggested before the built-in ones, and they are remembered.</p>
 ` }
@@ -305,6 +317,7 @@ const page =
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="Every MatTalX command and the Unicode character it gives: ${total} of them, with the delimiters, the shortcuts, and how it differs from LaTeX.">
+        <link rel="stylesheet" href="../css/header.css">
         <link rel="stylesheet" href="../css/docs.css">
         <link rel="icon" type="image/png" sizes="32x32" href="../images/mattalx_favicon32.png">
         <link rel="icon" type="image/png" sizes="48x48" href="../images/mattalx_favicon48.png">
@@ -326,8 +339,12 @@ const page =
             Do not edit it by hand: run 'npm run docs' after js/core.js changes.
         -->
         <header>
-            <a href="../"><img alt="MatTalX" id="logo" src="../images/mattalx_logo_nobg_dark.png"></a>
-            <span id="version">v ${VERSION}</span>
+            <a href="../" id="logo"><img src="../images/mattalx_logo_nobg_dark.png" width="800" height="240" alt="MatTalX, back to the home page"></a>
+            <nav aria-label="Site">
+                <a href="../">Home</a>
+                <a href="../web-version/">Demo</a>
+                <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="../images/github_dark.png" width="256" height="256" alt="GitHub"></a>
+            </nav>
         </header>
 
         <div id="layout">
@@ -336,7 +353,7 @@ ${nav}
             </nav>
 
             <main>
-                <h1>Documentation</h1>
+                <h1>Documentation <span id="version">v ${VERSION}</span></h1>
                 <p id="lede">Every command MatTalX knows and the character it gives &mdash;
                     ${total} of them &mdash; with the delimiters, the shortcuts, and what it
                     cannot do. Click any symbol to copy it.</p>

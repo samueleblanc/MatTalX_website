@@ -3,122 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/header.css">
+    <link rel="stylesheet" href="../css/site.css">
     <link rel="stylesheet" href="../css/web-version.css">
+    <script src="../js/browser.js"></script>
     <script src="../js/web-version.js" type="module"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="../images/mattalx_favicon32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="../images/mattalx_favicon48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="../images/mattalx_favicon96.png">
     <link rel="icon" type="image/png" sizes="128x128" href="../images/mattalx_favicon128-nobg.png">
     <link rel="canonical" href="https://mattalx.org/web-version/">
-    <meta name="description" content="Convert LaTeX to Unicode maths right here, with no extension installed. \alpha becomes 𝛼.">
+    <meta name="description" content="Free online LaTeX to Unicode converter. Type $x^2 \in \mathbb{R}$, get 𝑥² ∈ ℝ, and paste it anywhere. Nothing to install.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mattalx.org/web-version/">
     <meta property="og:site_name" content="MatTalX">
-    <meta property="og:title" content="MatTalX - Try it in the browser">
-    <meta property="og:description" content="Convert LaTeX to Unicode maths right here, with no extension installed. \alpha becomes 𝛼.">
+    <meta property="og:title" content="LaTeX to Unicode Converter - MatTalX">
+    <meta property="og:description" content="Free online LaTeX to Unicode converter. Type $x^2 \in \mathbb{R}$, get 𝑥² ∈ ℝ, and paste it anywhere. Nothing to install.">
     <meta property="og:image" content="https://mattalx.org/images/og-card.png">
     <meta name="twitter:card" content="summary_large_image">
-    <title>MatTalX</title>
+    <title>LaTeX to Unicode Converter - MatTalX</title>
 </head>
 <body>
-    <header>
-        <div class="infoDiv">
-            <button class="infoButton_light"><img class="info_light" alt="Info" src="../images/question_mark_nobg_light.png"></button>
-            <button class="infoButton_dark"><img class="info_dark" alt="Info" src="../images/question_mark_nobg_dark.png"></button><br>
-        <!-- The same menu the extension carries, in the same order, with the three store
-             links after it: on a page they are the way to the version that works
-             wherever you write, rather than only in this box -->
-        <div class="dropdownInfo">
-            <span id="adjustSpaces"><label for="adjust">Adjust spaces</label><input type="checkbox" name="adjust" id="adjust" checked>
-            <span class="settingHint">on: \alpha+\beta → 𝛼 + 𝛽</span></span>
-            <span id="changeFont"><label for="mathFont">Mathematical font</label><input type="checkbox" name="mathFont" id="mathFont" checked>
-            <span class="settingHint">on: f(x) → 𝑓(𝑥)</span></span>
-            <span id="changeMode"><label for="mathMode">Math mode</label><input type="checkbox" name="mathMode" id="mathMode">
-            <span class="settingHint">on: everything is converted, no $ ... $ needed</span></span>
-            <input type="button" value="Settings" id="settingsBtn">
-            <a target="_blank" href="../docs/"><input type="button" value="Documentation" id="docs"></a>
-            <a target="_blank" href="https://github.com/samueleblanc/MatTalX"><input type="button" value="GitHub" id="git"></a>
-            <a target="_blank" href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb"><input type="button" value="Chrome extension" id="chromeext"></a>
-            <a target="_blank" href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/"><input type="button" value="Firefox add-on" id="firefoxadd"></a>
-            <a target="_blank" href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc"><input type="button" value="Edge add-on" id="edgeext"></a>
-        </div>
-        </div>
-        <div id="title_container">
-            <a href="../"><img id="title_light" alt="MatTalX" src="../images/mattalx_logo_nobg_light.png"></a>
-            <a href="../"><img id="title_dark" alt="MatTalX" src="../images/mattalx_logo_nobg_dark.png"></a>
-            <span id="subtitle">Write math anywhere.</span>
-        </div>
-    </header>
-    <!-- The extension's Settings box, without the three shortcuts a browser owns and
-         cannot be asked for from a page. The completion button is therefore always
-         shown, and has no setting of its own -->
-    <div id="settingsBox">
-        <div id="settingsContent">
-            <h2>SETTINGS</h2>
-            <h4>STYLE</h4>
-            <span><label for="darkMode">Dark mode</label><input type="checkbox" name="darkMode" id="darkMode"></span>
-            <span><label for="fontSize">Font size: </label><input type="number" name="fontSize" id="fontSize" value="14" min="1" max="99" step="1"></span>
-            <span><label for="fontFamily">Font family: </label>
-            <select name="fontFamily" id="fontFamily">
-                <option value="Arial">Arial</option>
-                <option value="Calibri">Calibri</option>
-                <option value="Georgia">Georgia</option>
-                <option value="Gill Sans">Gill Sans</option>
-                <option value="Lucida Grande">Lucida Grande</option>
-                <option value="monospace">Monospace</option>
-                <option value="Segoe UI">Segoe UI</option>
-                <option value="Times New Roman">Times New Roman</option>
-            </select></span>
-            <h4>SHORTCUTS</h4>
-            <span><label for="shortCopyInput">Copy input (first box): </label>
-            <select name="shortOpen" id="shortCopyInputK">
-                <option value="Alt">Alt</option>
-                <option value="Ctrl">Ctrl</option>
-                <option value="Ctrl+Shift">Ctrl+Shift</option>
-                <option value="Alt+Shift">Alt+Shift</option>
-            </select> + 
-            <input type="text" name="shortCopyInput" id="shortCopyInputL" value="I" maxlength="1" size="1"></span>
-            <span><label for="shortCopyOutput">Copy output (second box): </label>
-            <select name="shortOpen" id="shortCopyOutputK">
-                <option value="Alt">Alt</option>
-                <option value="Ctrl">Ctrl</option>
-                <option value="Ctrl+Shift">Ctrl+Shift</option>
-                <option value="Alt+Shift">Alt+Shift</option>
-            </select> + 
-            <input type="text" name="shortCopyOutput" id="shortCopyOutputL" value="O" maxlength="1" size="1"></span>
-            <span><label for="showMainSymbols">Show main symbols</label><input type="checkbox" id="showMainSymbols"></span>
-            <br>
-            <input type="button" value="Reset" id="resetSettingsBtn">
-            <h4>COMMANDS &amp; OPERATORS</h4>
-            <input type="button" value="Build" id="buildNewCommand">
-            <br><br>
-            <table id="commandsBuilt"></table>
+    <div id="hero">
+        <header>
+            <a href="../" id="logo"><img src="../images/mattalx_logo_nobg_dark.png" width="800" height="240" alt="MatTalX, back to the home page"></a>
+            <nav>
+                <a href="../">Home</a>
+                <a href="../docs/">Docs</a>
+                <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="../images/github_dark.png" width="256" height="256" alt="GitHub"></a>
+            </nav>
+        </header>
+        <div id="demo">
+            <h1>LaTeX to Unicode converter</h1>
+            <p id="lede">This is the extension's popup. Try it here, with nothing to install.</p>
+
+            <!-- The extension's popup, at the size a browser gives it, 716 by 465. Everything
+                 in here follows its own Dark mode switch, and everything around it is the
+                 site's. The menu and the settings are the extension's, in the same order -->
+            <div id="popup">
+                <div id="popup_header">
+                    <div class="infoDiv">
+                        <button class="infoButton_light"><img class="info_light" alt="Info" src="../images/question_mark_nobg_light.png"></button>
+                        <button class="infoButton_dark"><img class="info_dark" alt="Info" src="../images/question_mark_nobg_dark.png"></button><br>
+                    <div class="dropdownInfo">
+                        <span id="adjustSpaces"><label for="adjust">Adjust spaces</label><input type="checkbox" name="adjust" id="adjust" checked>
+                        <span class="settingHint">on: \alpha+\beta → 𝛼 + 𝛽</span></span>
+                        <span id="adjustFormatting"><label for="formatting">Adjust formatting</label><input type="checkbox" name="formatting" id="formatting">
+                        <span class="settingHint">on: one line break is a space, two skip a line</span></span>
+                        <span id="changeFont"><label for="mathFont">Mathematical font</label><input type="checkbox" name="mathFont" id="mathFont" checked>
+                        <span class="settingHint">on: f(x) → 𝑓(𝑥)</span></span>
+                        <span id="changeMode"><label for="mathMode">Math mode</label><input type="checkbox" name="mathMode" id="mathMode">
+                        <span class="settingHint">on: everything is converted, no $ ... $ needed</span></span>
+                        <input type="button" value="Settings" id="settingsBtn">
+                        <a target="_blank" href="../docs/"><input type="button" value="Documentation" id="docs"></a>
+                        <a target="_blank" href="https://github.com/samueleblanc/MatTalX"><input type="button" value="GitHub" id="git"></a>
+                    </div>
+                    </div>
+                    <div id="title_container">
+                        <img id="title_light" alt="MatTalX" src="../images/mattalx_logo_nobg_light.png">
+                        <img id="title_dark" alt="MatTalX" src="../images/mattalx_logo_nobg_dark.png">
+                        <span id="subtitle">Write math anywhere.</span>
+                    </div>
+                </div>
+                <!-- The extension's Settings box, without the three shortcuts a browser owns and
+                     cannot be asked for from a page. The completion button is therefore always
+                     shown, and has no setting of its own -->
+                <div id="settingsBox">
+                    <div id="settingsContent">
+                        <h2>SETTINGS</h2>
+                        <h4>STYLE</h4>
+                        <span><label for="darkMode">Dark mode</label><input type="checkbox" name="darkMode" id="darkMode"></span>
+                        <span><label for="fontSize">Font size: </label><input type="number" name="fontSize" id="fontSize" value="14" min="1" max="99" step="1"></span>
+                        <span><label for="fontFamily">Font family: </label>
+                        <select name="fontFamily" id="fontFamily">
+                            <option value="Arial">Arial</option>
+                            <option value="Calibri">Calibri</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Gill Sans">Gill Sans</option>
+                            <option value="Lucida Grande">Lucida Grande</option>
+                            <option value="monospace">Monospace</option>
+                            <option value="Segoe UI">Segoe UI</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select></span>
+                        <h4>SHORTCUTS</h4>
+                        <span><label for="shortCopyInput">Copy input (first box): </label>
+                        <select name="shortOpen" id="shortCopyInputK">
+                            <option value="Alt">Alt</option>
+                            <option value="Ctrl">Ctrl</option>
+                            <option value="Ctrl+Shift">Ctrl+Shift</option>
+                            <option value="Alt+Shift">Alt+Shift</option>
+                        </select> + 
+                        <input type="text" name="shortCopyInput" id="shortCopyInputL" value="I" maxlength="1" size="1"></span>
+                        <span><label for="shortCopyOutput">Copy output (second box): </label>
+                        <select name="shortOpen" id="shortCopyOutputK">
+                            <option value="Alt">Alt</option>
+                            <option value="Ctrl">Ctrl</option>
+                            <option value="Ctrl+Shift">Ctrl+Shift</option>
+                            <option value="Alt+Shift">Alt+Shift</option>
+                        </select> + 
+                        <input type="text" name="shortCopyOutput" id="shortCopyOutputL" value="O" maxlength="1" size="1"></span>
+                        <span><label for="showMainSymbols">Show main symbols</label><input type="checkbox" id="showMainSymbols"></span>
+                        <br>
+                        <input type="button" value="Reset" id="resetSettingsBtn">
+                        <h4>COMMANDS &amp; OPERATORS</h4>
+                        <input type="button" value="Build" id="buildNewCommand">
+                        <br><br>
+                        <table id="commandsBuilt"></table>
+                    </div>
+                </div>
+                <div id="body">
+                <form name="text_input">
+                    <textarea type="text" name="text_in" id="text_in" spellcheck="false"></textarea>
+                    <div class="suggestion"><table id="completion"></table></div><br>
+                    <input type="button" value="Convert" id="convert">
+                    <input type="button" value="Completion" id="completionBtn">
+                    <input type="reset" value="Clear" id="reset">
+                    <span id="symbolRow">
+                        <input type="button" value="$" id="dollarSign" class="symbolBtn">
+                        <input type="button" value="\" id="backslash" class="symbolBtn">
+                        <input type="button" value="{" id="openCurly" class="symbolBtn">
+                        <input type="button" value="}" id="closeCurly" class="symbolBtn">
+                    </span><br><br>
+                    <textarea type="text" name="text_out" id="text_out" spellcheck="false" disabled></textarea><br><br>
+                    <input type="button" value="Copy text" id="copy"><br>
+                    <p id="mistakes"></p><br>
+                </form>
+                </div>
+            </div>
         </div>
     </div>
-    <div id="body">
-    <form name="text_input">
-        <textarea type="text" name="text_in" id="text_in" spellcheck="false"></textarea>
-        <div class="suggestion"><table id="completion"></table></div><br>
-        <input type="button" value="Convert" id="convert">
-        <input type="button" value="Completion" id="completionBtn">
-        <input type="reset" value="Clear" id="reset">
-        <span id="symbolRow">
-            <input type="button" value="$" id="dollarSign" class="symbolBtn">
-            <input type="button" value="\" id="backslash" class="symbolBtn">
-            <input type="button" value="{" id="openCurly" class="symbolBtn">
-            <input type="button" value="}" id="closeCurly" class="symbolBtn">
-        </span><br><br>
-        <textarea type="text" name="text_out" id="text_out" spellcheck="false" disabled></textarea><br><br>
-        <input type="button" value="Copy text" id="copy"><br>
-        <p id="mistakes"></p><br>
-    </form>
-    </div>
-    <div class="grey box" id="getMatTalX">
-        <h1>Get MatTalX</h1>
-        <span class="availableText">Available with <b>full functionality</b> from the stores below</span><br>
-        <a href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank"><img src="../images/chromelogo.png" class="storelogo" alt="Chrome logo"></a>
-        <a href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank"><img src="../images/firefoxlogo.png" class="storelogo" alt="Firefox logo"></a>
-        <a href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank"><img src="../images/edgelogo.png" class="storelogo" alt="Edge logo"></a>
+
+    <main>
+        <div>
+            <h2>How to convert LaTeX to Unicode</h2>
+            <p>Write in the first box, with the math between <code>$</code> signs, and press <b>Convert</b>. Then copy the
+                result and paste it in a message, an email or a post. It is ordinary text, not a picture.</p>
+            <p>The converter knows more than 900 commands: Greek letters, arrows, subscripts, superscripts, blackboard
+                bold and more. The <a href="../docs/">documentation</a> lists them all. It runs in your browser, so what
+                you write stays on your device.</p>
+            <p>Some symbols do not exist in Unicode, so a few commands cannot be converted. The
+                <a href="../#faq">questions on the home page</a> say more.</p>
+        </div>
+        <table id="examples">
+            <tr><th scope="col">LaTeX</th><th scope="col">Unicode</th></tr>
+            <tr><td><code>$\alpha + \beta^2$</code></td><td>𝛼 + 𝛽²</td></tr>
+            <tr><td><code>$A \subseteq \mathbb{R}^n$</code></td><td>𝐴 ⊆ ℝⁿ</td></tr>
+            <tr><td><code>$\sum_{i=1}^n x_i$</code></td><td>∑ᵢ₌₁ⁿ𝑥ᵢ</td></tr>
+            <tr><td><code>$\int_0^1 f(x) dx$</code></td><td>∫₀¹𝑓(𝑥)𝑑𝑥</td></tr>
+            <tr><td><code>$\frac{a+b}{c}$</code></td><td>(𝑎 + 𝑏)/𝑐</td></tr>
+            <tr><td><code>$\forall x \in \mathbb{Q}$</code></td><td>∀𝑥 ∈ ℚ</td></tr>
+        </table>
+    </main>
+
+    <div id="closing">
+        <h2>Get MatTalX</h2>
+        <p id="why">The extension also converts right where you write: in emails, chats and posts.</p>
+        <div class="installs">
+            <a class="install" data-for="chrome" href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank"><span class="verb">Add to </span>Chrome</a>
+            <a class="install" data-for="firefox" href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Add to </span>Firefox</a>
+            <a class="install" data-for="edge" href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank"><span class="verb">Add to </span>Edge</a>
+            <a class="install" data-for="android" href="https://addons.mozilla.org/android/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Get it in </span>Firefox for Android</a>
+        </div>
+        <footer>
+            <a href="../">Home</a>
+            <a href="../docs/">Docs</a>
+            <a href="../license/">License</a>
+            <a href="../privacy/">Privacy</a>
+        </footer>
     </div>
 </body>
 </html>

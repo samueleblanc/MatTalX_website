@@ -3,7 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Type LaTeX in any text field and get Unicode maths: \alpha becomes 𝛼. Works in messages, email and social posts. Free and open source, for Chrome and Firefox.">
+        <meta name="description" content="Type LaTeX in any text field and get Unicode maths: $\alpha$ becomes 𝛼. Works in messages, email and social posts. Free and open source, for Chrome, Firefox and Edge.">
+        <link rel="stylesheet" href="./css/header.css">
+        <link rel="stylesheet" href="./css/site.css">
         <link rel="stylesheet" href="./css/home.css">
         <link rel="icon" type="image/png" sizes="32x32" href="./images/mattalx_favicon32.png">
         <link rel="icon" type="image/png" sizes="48x48" href="./images/mattalx_favicon48.png">
@@ -15,189 +17,245 @@
         <meta property="og:url" content="https://mattalx.org/">
         <meta property="og:site_name" content="MatTalX">
         <meta property="og:title" content="MatTalX - LaTeX to Unicode math symbols">
-        <meta property="og:description" content="Type LaTeX in any text field and get Unicode maths: \alpha becomes 𝛼. Never leave the text box.">
+        <meta property="og:description" content="Type LaTeX in any text field and get Unicode maths: $\alpha$ becomes 𝛼. Never leave the text box.">
         <meta property="og:image" content="https://mattalx.org/images/og-card.png">
         <meta property="og:image:alt" content="The MatTalX wordmark over a line of LaTeX and the Unicode it becomes: ∑ₙ𝑎ₙ &lt; ∞ ⟹ (𝑎ₙ)ₙ → 0">
         <meta name="twitter:card" content="summary_large_image">
+        <script src="./js/browser.js"></script>
+        <script src="./js/home.js" type="module"></script>
         <title>MatTalX - LaTeX to Unicode math symbols</title>
     </head>
     <body>
-        <header>
-            <a href="./web-version/"><input type="button" value="Demo"></a>
-            <a href="./docs/"><input type="button" value="Docs"></a>
-            <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="./images/github_dark.png" width="256" height="256" alt="GitHub"></a>
-        </header>
-        <picture class="brandmark">
-            <source media="(prefers-color-scheme: dark)" srcset="./images/mattalx_logo_nobg_dark.png">
-            <img src="./images/mattalx_logo_nobg_light.png" width="800" height="240" alt="MatTalX" fetchpriority="high">
-        </picture><br>
-        <h1>Write <i style="font-family: Georgia, serif;">math</i> anywhere</h1>
-        <p>With MatTalX, you write a LaTeX command and get the Unicode character it stands for &mdash; <code>\alpha</code> becomes 𝛼 &mdash;
-            so it can be sent through any platform or website that takes plain text.</p>
-        <div id="hero_install">
-            <a class="install primary" href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank">Add to Chrome</a>
-            <a class="install primary" href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank">Add to Firefox</a>
-            <a class="install primary" href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank">Add to Edge</a>
-            <a class="install secondary" href="./web-version/">Try it in the browser</a>
-        </div>
-        <p id="trust">Free and open source. The only permission it asks for is storage, to keep your
-            work in progress &mdash; <a href="./privacy/">it cannot see your history or your tabs</a>.</p>
-        
-        <div class="video_example">
-            <video id="demo" muted loop playsinline autoplay controls preload="metadata"
-                    width="839" height="269" aria-label="MatTalX converting a command in a text box">
-                <source media="(prefers-color-scheme: dark)" src="./images/subset_dark.webm" type="video/webm">
-                <source media="(prefers-color-scheme: light)" src="./images/subset_light.webm" type="video/webm">
-                Your browser cannot play this recording.
-            </video>
-        </div>
+        <div id="hero">
+            <header>
+                <a href="./" id="logo"><img src="./images/mattalx_logo_nobg_dark.png" width="800" height="240" alt="MatTalX"></a>
+                <nav>
+                    <a href="./web-version/">Demo</a>
+                    <a href="./docs/">Docs</a>
+                    <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="./images/github_dark.png" width="256" height="256" alt="GitHub"></a>
+                </nav>
+            </header>
+            <div id="hero_grid">
+                <div id="pitch">
+                    <h1>Write <i>math</i> anywhere</h1>
+                    <p id="lede">Type LaTeX in an email, a chat or a post, press a shortcut, and it becomes
+                        Unicode text you can send anywhere.</p>
+                    <div class="installs">
+                        <a class="install" data-for="chrome" href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank"><span class="verb">Add to </span>Chrome</a>
+                        <a class="install" data-for="firefox" href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Add to </span>Firefox</a>
+                        <a class="install" data-for="edge" href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank"><span class="verb">Add to </span>Edge</a>
+                        <a class="install" data-for="android" href="https://addons.mozilla.org/android/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Get it in </span>Firefox for Android</a>
+                        <a class="install" data-for="demo" href="./web-version/">Open the full demo</a>
+                    </div>
+                    <p id="trust">Free and open source. It reads the page you are writing in only after you
+                        press one of its shortcuts &mdash; <a href="./privacy/">it cannot see your history or
+                        your other tabs</a>.</p>
+                </div>
 
-        <div class="grey box" id="shortcuts_box">
-            <h2>Fast & easy to use</h2>
-            <p>MatTalX works where you are already writing. Write the command, press the shortcut,
-                and it is replaced where it stands &mdash; no popup, no copying, no switching tab.</p>
-            <ul id="shortcut_list">
-                <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> converts what you have written</li>
-                <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> suggests a command as you write it</li>
-                <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> opens and closes MatTalX</li>
-            </ul>
-            <p><i>Never leave the text box.</i></p>
-        </div>
-
-        <p>
-            It works by converting the commands into Unicode text, therefore making it possible to communicate math concepts in messages, emails, 
-            and social media posts!
-        </p>
-        
-        <div class="grey box">
-            <h2>Try it!</h2>
-            <ul id="try_it_ex">
-              <li id="input_tryit">\sum_n a_n &lt; \infty \implies (a_n)_n \to 0</li>
-              <li id="output_tryit"><span id="exampleToCopy">∑ₙ𝑎ₙ &lt; ∞ ⟹ (𝑎ₙ)ₙ → 0</span></li>
-              <li style="list-style-type:none"><input type="button" value="Copy output" id="copy"> &nbsp;<i style="font-size: smaller;">and paste it anywhere!</i></li>
-              <li style="list-style-type:none">You can also <a href="./web-version/">try it in the browser</a>.</li>
-            </ul>
+                <!-- The converter is the extension's own, js/core.js, with its default settings.
+                     What is written here is what home.js gives for it, so the page already
+                     shows an answer while that loads -->
+                <div id="converter">
+                    <label for="try_in">Type LaTeX here, with the math between <code>$</code> signs</label>
+                    <textarea id="try_in" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">If $\sum_n a_n &lt; \infty$, then $a_n \to 0$.</textarea>
+                    <div id="try_answer">
+                        <output id="try_out" for="try_in">If ∑ₙ𝑎ₙ &lt; ∞, then 𝑎ₙ → 0.</output>
+                        <button type="button" id="try_copy">Copy</button>
+                    </div>
+                    <p id="try_hint" role="status"></p>
+                    <div id="examples" role="group" aria-label="Examples to try">
+                        <button type="button" class="example" data-text="If $\sum_n a_n &lt; \infty$, then $a_n \to 0$.">Limit</button>
+                        <button type="button" class="example" data-text="Can you show that $\int_0^1 x^2 dx = \frac{1}{3}$?">Integral</button>
+                        <button type="button" class="example" data-text="$i\hbar \partial_t \psi = H\psi$">Physics</button>
+                        <button type="button" class="example" data-text="2H$_2$ + O$_2$ $\to$ 2H$_2$O">Chemistry</button>
+                        <button type="button" class="example" data-text="$\wking \bqueen \wknight$">Chess</button>
+                    </div>
+                    <p id="try_more">Open the full <a href="./web-version/">LaTeX to Unicode converter</a>, with suggestions and your own commands</p>
+                </div>
+            </div>
         </div>
 
-        <ul id="exemples">
-            <li>𝐻(𝑡)|𝜓(𝑡)⟩ = 𝑖ℏ(∂/∂𝑡)|𝜓(𝑡)⟩</li>
-            <li>∀𝑋 [∅ ∉ 𝑋 ⟹ ∃𝑓∶𝑋 → ∪𝑋 : ∀𝐴 ∈ 𝑋 (𝑓(𝐴) ∈ 𝐴)]</li>
-            <li>ℙ(𝑋 ≥ 𝛼) ≤ 𝔼[𝑋]/𝛼</li>
-        </ul>
+        <main>
+            <section id="video">
+                <h2>See it in 45 seconds</h2>
+                <div id="player">
+                    <video id="promo" controls playsinline preload="none" poster="./video/poster.png" width="1920" height="1080"
+                           aria-label="MatTalX converting LaTeX in an email, a chat, a post and lecture notes, suggesting commands, and building one. There is music and no speech.">
+                        <source src="./video/mattalx_promo.mp4" type="video/mp4">
+                        Your browser cannot play this video.
+                    </video>
+                    <button type="button" id="play" aria-label="Play the video" hidden></button>
+                </div>
+                <p id="on_youtube">Also <a href="https://www.youtube.com/watch?v=sXvDGGqm3hY" target="_blank">on YouTube</a></p>
+            </section>
 
-        <div class="slideshow grey box">
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_completion_dark.png">
-                    <img src="./images/slide_completion_light.png" width="1280" height="680" alt="Typing a command: the suggestion box lists \subseteq, and Alt+Shift+W converts it where it was written">
-                </picture>
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_alpha_dark.png">
-                    <img src="./images/slide_alpha_light.png" width="1280" height="680" alt="A message reading 'The limit is 𝛼ₙ → 0 when 𝑛 → ∞.', converted from LaTeX where it was written" loading="lazy">
-                </picture>
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_oint_dark.png">
-                    <img src="./images/slide_oint_light.png" width="1280" height="680" alt="An email defining a contour integral, converted from LaTeX where it was written" loading="lazy">
-                </picture>
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_built_dark.png">
-                    <img src="./images/slide_built_light.png" width="1280" height="680" alt="A command the user built, \bbR, giving the same ℝ as \mathbb{R}" loading="lazy">
-                </picture>
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_chess_dark.png">
-                    <img src="./images/slide_chess_light.png" width="1280" height="680" alt="Chess moves written with \wking and \bqueen, converted to ♔ and ♛" loading="lazy">
-                </picture>
-                <picture class="slide">
-                    <source media="(prefers-color-scheme: dark)" srcset="./images/slide_popup_dark.png">
-                    <img src="./images/slide_popup_light.png" width="1280" height="680" alt="The MatTalX popup: LaTeX in the first box, the converted text in the second" loading="lazy">
-                </picture>
-            <a id="previous">❮</a>
-            <a id="next">❯</a>
+            <section class="feature">
+                <div class="words">
+                    <h2>Write where you already are</h2>
+                    <p>Emails, chats, forums: write the command, press <span class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></span> and it is replaced where it
+                        stands. The result is plain text, so just press Send.</p>
+                    <p>𝕏, Discord, Slack and Reddit keep their own copy of what you type. There, MatTalX pastes
+                        the converted text for you, or leaves it on your clipboard if the editor refuses.</p>
+                </div>
+                <div class="art">
+                    <div class="card">
+                        <p class="mailhead"><span>To: Study group</span> <span>Subject: Thursday's problem</span></p>
+                        <p class="written">Can you show that $\int_0^1 x^2 dx = \frac{1}{3}$?</p>
+                    </div>
+                    <span class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></span>
+                    <div class="card sent">
+                        <p class="mailhead"><span>To: Study group</span> <span>Subject: Thursday's problem</span></p>
+                        <p class="given">Can you show that ∫₀¹𝑥²𝑑𝑥 = ¹∕₃?</p>
+                        <span class="send">Send</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="feature">
+                <div class="words">
+                    <h2>Forgot a command?</h2>
+                    <p>Type a part of it and press <span class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></span>. MatTalX suggests the rest, each command beside the
+                        character it gives. Pick one with the arrows, then press Enter.</p>
+                </div>
+                <div class="art">
+                    <div class="card field"><p>We have $x_n \to 0$ as $n \to \inf<span class="caret"></span></p></div>
+                    <ul class="suggestions">
+                        <li>\inf: inf</li>
+                        <li>\liminf: lim inf</li>
+                        <li class="chosen">\infty: ∞</li>
+                        <li>\iinfin: ⧜</li>
+                        <li>\tieinfty: ⧝</li>
+                        <li>\nvinfty: ⧞</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="feature">
+                <div class="words">
+                    <h2>Make your own commands</h2>
+                    <p>Define a command once in the settings, with arguments if you need them, then use it anywhere.
+                        <code>\newcommand</code>, <code>\renewcommand</code>, <code>\DeclareMathOperator</code> and
+                        <code>\DeclareUnicodeCharacter</code> all work.</p>
+                    <p><a href="./docs/#your-own">How to build a command</a></p>
+                </div>
+                <div class="art">
+                    <div class="card field"><p><code>\newcommand{\norm}[1]{\|#1\|}</code></p></div>
+                    <div class="card"><p class="written">If $\norm{x - y} = 0$, then $x = y$.</p></div>
+                    <span class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></span>
+                    <div class="card bright"><p class="given">If ‖𝑥 − 𝑦‖ = 0, then 𝑥 = 𝑦.</p></div>
+                </div>
+            </section>
+
+            <section class="feature">
+                <div class="words">
+                    <h2>More than just math</h2>
+                    <p>Over 900 commands, from arrows and accents to chess pieces and chemistry.</p>
+                    <p><a href="./docs/">Search them all</a></p>
+                </div>
+                <div class="art tiles">
+                    <div class="tile"><code>$\wking \bqueen \wknight$</code><span class="given">♔♛♘</span></div>
+                    <div class="tile"><code>$\Rightarrow \mapsto \nearrow$</code><span class="given">⇒ ↦ ↗</span></div>
+                    <div class="tile"><code>\'e \"o \c{c} \~n</code><span class="given">é ö ç ñ</span></div>
+                    <div class="tile"><code>$\spadesuit \heartsuit \clubsuit$</code><span class="given">♠♡♣</span></div>
+                    <div class="tile"><code>\textbf{bold} \textit{italic}</code><span class="given">𝗯𝗼𝗹𝗱 𝘪𝘵𝘢𝘭𝘪𝘤</span></div>
+                    <div class="tile"><code>H$_2$O, CO$_2$</code><span class="given">H₂O, CO₂</span></div>
+                </div>
+            </section>
+
+            <section class="feature">
+                <div class="words">
+                    <h2>On your phone too</h2>
+                    <p>MatTalX works in <a href="https://addons.mozilla.org/android/addon/mattalx-latex-unicode-math/" target="_blank">Firefox for Android</a>, from its popup:
+                        write, convert, copy.</p>
+                    <p>The <code>$</code>, <code>\</code>, <code>{</code> and <code>}</code> keys are hard to find on
+                        a phone, so they get their own buttons. On a computer, <span class="keys"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></span> opens the same popup.</p>
+                </div>
+                <div class="art phone">
+                    <img src="./images/phone_popup.png" width="560" height="740" loading="lazy" alt="The MatTalX popup on a phone, converting 'Let $A \subseteq \mathbb{R}^n$ be open.' to 'Let 𝐴 ⊆ ℝⁿ be open.'">
+                </div>
+            </section>
+
+            <section id="faq">
+                <h2>Questions</h2>
+                <div id="questions">
+                    <div>
+                        <h3>Where does it work?</h3>
+                        <p>In ordinary text boxes, such as Gmail, GitHub and comment forms, the text is converted where
+                            you wrote it. In 𝕏, Discord, Slack and Reddit, MatTalX pastes the result for you, or leaves
+                            it on your clipboard. On Android, use its popup in Firefox.</p>
+                    </div>
+                    <div>
+                        <h3>The shortcut does nothing. Why?</h3>
+                        <p>Check that the math is between <code>$</code> signs. Then open MatTalX's Settings to see if
+                            the shortcut is assigned, since a browser can leave it unset. Extensions also
+                            cannot run on the browser's own pages, such as its settings or its extension store.</p>
+                    </div>
+                    <div>
+                        <h3>What can it read?</h3>
+                        <p>Only the page you are on, and only after you press one of its shortcuts. It makes no network
+                            requests, so what you write is never sent to us. The <a href="./privacy/">privacy policy</a>
+                            has the details.</p>
+                    </div>
+                    <div>
+                        <h3>Why did part of my LaTeX stay as it was?</h3>
+                        <p>Some symbols do not exist in Unicode. There is no subscript <i>b</i>, for example, so
+                            <code>$x_b$</code> gives 𝑥_{𝑏}. Very complicated commands might not work either, because the
+                            result is a line of text rather than a typeset formula.</p>
+                    </div>
+                    <div>
+                        <h3>Why does the result look different on another website?</h3>
+                        <p>Each browser and website draws math letters and accents with its own fonts, so the same text
+                            can change a little from one to the next. If something looks wrong, try switching
+                            <b>Mathematical font</b> on or off in MatTalX's menu.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div id="news">
+                <section>
+                    <h2>New in 3.2</h2>
+                    <ul>
+                        <li>Your own commands can take arguments: with <code class="longcode">\newcommand{\norm}[1]{\|#1\|}</code>
+                            in Settings, <code>$\norm{x}$</code> gives ‖𝑥‖</li>
+                        <li>Converting where you write works more smoothly, on more websites</li>
+                    </ul>
+                    <h3>Since 3.0</h3>
+                    <ul>
+                        <li>Math mode starts off, so an ordinary sentence stays one. The math goes
+                            between <code>$ ... $</code>, <code>\( ... \)</code> or <code>\[ ... \]</code></li>
+                        <li>A command takes what follows it, curly brackets or not: <code>$\mathbf x$</code>
+                            and <code>$\mathbf {x}$</code> both give 𝒙</li>
+                        <li>When nothing happens, MatTalX says why</li>
+                        <li>Converting is about ten times faster</li>
+                    </ul>
+                </section>
+                <section>
+                    <h2 id="about">About</h2>
+                    <p>MatTalX is an open-source project that lets peers, friends, teachers and students discuss
+                        mathematics, physics, chemistry and related subjects on any platform. Our main goals are to
+                        provide the widest range of symbols possible while being incredibly fast.</p>
+                    <h2 id="suggest">Help shape MatTalX</h2>
+                    <p>MatTalX is under active development. If a symbol is missing, something does not work, or
+                        you have an idea, <a href="https://github.com/samueleblanc/MatTalX/issues" target="_blank">open
+                        an issue on GitHub</a>.</p>
+                </section>
+            </div>
+        </main>
+
+        <div id="closing">
+            <h2>Write <i>math</i> anywhere</h2>
+            <div class="installs">
+                <a class="install" data-for="chrome" href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank"><span class="verb">Add to </span>Chrome</a>
+                <a class="install" data-for="firefox" href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Add to </span>Firefox</a>
+                <a class="install" data-for="edge" href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank"><span class="verb">Add to </span>Edge</a>
+                <a class="install" data-for="android" href="https://addons.mozilla.org/android/addon/mattalx-latex-unicode-math/" target="_blank"><span class="verb">Get it in </span>Firefox for Android</a>
+                <a class="install" data-for="demo" href="./web-version/">Open the full demo</a>
+            </div>
+            <footer>
+                <a href="./docs/">Docs</a>
+                <a href="./license/">License</a>
+                <a href="./privacy/">Privacy</a>
+            </footer>
         </div>
-
-        <div class="grey box">
-            <h2>New in 3.0</h2>
-            <ul id="new_in_three">
-                <li>Convert and suggest commands where you write, without opening MatTalX</li>
-                <li>A suggestion shows what the command gives: <code>\implies: ⟹</code></li>
-                <li>Math mode starts off, so an ordinary sentence stays one. The maths goes
-                    between <code>$ ... $</code>, <code>\( ... \)</code> or <code>\[ ... \]</code></li>
-                <li>A command takes what follows it, curly brackets or not: <code>\mathbf x</code>
-                    and <code>\mathbf {x}</code> both give 𝒙</li>
-                <li>When nothing happens, MatTalX says why</li>
-                <li>Converting is about ten times faster</li>
-            </ul>
-        </div>
-        <div class="grey box">
-            <h2>What's next?</h2>
-            <p>MatTalX is still in development, here are some features coming soon!</p>
-            <ul>
-                <li id="textEditor">Text editor with <span class="squiggle">syntax highlighting</span></li>
-                <li id="makeOps">More freedom when building your own commands</li>
-                <li id="muchMore">and much more!</li>
-            </ul>
-        </div>
-        <h2 id="about">About</h2>
-        <p>MatTalX is an open-source project developed to enable peers, friends, teachers, and students to discuss mathematics, physics, chemistry, 
-            or any other related subject efficiently on any platform. It works by converting LaTeX commands into Unicode text, therefore making it possible to write math symbols anywhere 
-            on the internet. <br>
-            Our main goals are to provide the widest range of symbols possible while being incredibly fast.<br>
-            If you have any suggestions, we would greatly appreciate your <a href="https://github.com/samueleblanc/MatTalX/issues" target="_blank">comments</a>!
-        </p>
-        <br>
-        <footer>
-            <a href="./license/"><input type="button" value="License"></a>
-            <a href="./privacy/"><input type="button" value="Privacy"></a>
-        </footer>
-        <script>
-            const slides = [...document.getElementsByClassName("slide")];
-            const prevBtn = document.getElementById("previous");
-            const nextBtn = document.getElementById("next");
-            const copyBtn = document.getElementById("copy");
-            const exampleToCopy = document.getElementById("exampleToCopy");
-            let slideIndex = 0;
-
-            prevBtn.addEventListener("click", () => {
-                updateSlides(-1);
-            });
-            nextBtn.addEventListener("click", () => {
-                updateSlides(1);
-            });
-
-            copyBtn.addEventListener("click", () => {
-                copyExample();
-            });
-
-            function updateSlides(n) {
-                slideIndex += n;
-                showSlide(slideIndex);
-            };
-
-            function showSlide(n) {
-                // Shows the picture at position n and hides the rest. Each one is a
-                // <picture> carrying both the light and the dark screenshot, so the
-                // colour scheme is the browser's business rather than this function's
-                slideIndex = (n + slides.length) % slides.length;
-                slides.forEach((slide, i) => {
-                    slide.classList.toggle("shown", i === slideIndex);
-                });
-                // Every slide but the first waits until it is needed. Fetching the one
-                // after this means the next click has it ready rather than blank
-                const comingUp = slides[(slideIndex + 1) % slides.length].querySelector("img");
-                if (comingUp) {
-                    comingUp.loading = "eager";
-                };
-            };
-            
-            showSlide(slideIndex);
-
-            function copyExample() {
-                // Copy example to clipboard
-                navigator.clipboard.writeText(exampleToCopy.textContent);
-                copyBtn.value = "Copied!";
-                setTimeout(() => {
-                    copyBtn.value = "Copy text";
-                }, 2500)  // Returns to initial copyBtn
-            };
-        </script>
     </body>
 </html>

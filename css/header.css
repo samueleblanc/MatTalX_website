@@ -1,0 +1,56 @@
+/*
+    The bar at the top of every page, with the logo and the links, and the greens it and the
+    rest of the site are drawn with. On its own so that the documentation, which has a
+    stylesheet of its own, wears the same one.
+*/
+
+:root {
+    /* The store pictures' own colours, the same in both schemes */
+    --green-ground: #053629;
+    --green-dim: #11503f;
+    --green-pale: #bee0d2;
+    --green-mint: #a7e8d0;
+    --green-bright: #22b98d;
+    --green-black: #041812;
+}
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px max(20px, calc((100% - 1140px) / 2));
+    background-color: var(--green-ground);
+    font-family: system-ui, 'Segoe UI', Tahoma, Verdana, sans-serif;
+    line-height: 1.55;
+}
+#logo img {
+    display: block;
+    width: auto;
+    height: 46px;
+}
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+header nav a {
+    padding: 9px 12px;
+    border-radius: 7px;
+    color: var(--green-mint);
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+}
+header nav a:hover { background-color: var(--green-dim); }
+header a:focus-visible {
+    outline: 3px solid var(--green-bright);
+    outline-offset: 2px;
+}
+header .iconlink img {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+@media (max-width: 550px) {
+    #logo img { height: 36px; }
+    header nav a { padding: 9px 8px; }
+}

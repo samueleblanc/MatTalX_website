@@ -3,7 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Every MatTalX command and the Unicode character it gives: 860 of them, with the delimiters, the shortcuts, and how it differs from LaTeX.">
+        <meta name="description" content="Every MatTalX command and the Unicode character it gives: 1086 of them, with the delimiters, the shortcuts, and how it differs from LaTeX.">
+        <link rel="stylesheet" href="../css/header.css">
         <link rel="stylesheet" href="../css/docs.css">
         <link rel="icon" type="image/png" sizes="32x32" href="../images/mattalx_favicon32.png">
         <link rel="icon" type="image/png" sizes="48x48" href="../images/mattalx_favicon48.png">
@@ -14,7 +15,7 @@
         <meta property="og:url" content="https://mattalx.org/docs/">
         <meta property="og:site_name" content="MatTalX">
         <meta property="og:title" content="MatTalX Documentation">
-        <meta property="og:description" content="Every MatTalX command and the Unicode character it gives: 860 of them, searchable.">
+        <meta property="og:description" content="Every MatTalX command and the Unicode character it gives: 1086 of them, searchable.">
         <meta property="og:image" content="https://mattalx.org/images/og-card.png">
         <meta name="twitter:card" content="summary_large_image">
         <title>MatTalX Documentation</title>
@@ -25,8 +26,12 @@
             Do not edit it by hand: run 'npm run docs' after js/core.js changes.
         -->
         <header>
-            <a href="../"><img alt="MatTalX" id="logo" src="../images/mattalx_logo_nobg_dark.png"></a>
-            <span id="version">v 3.0.0</span>
+            <a href="../" id="logo"><img src="../images/mattalx_logo_nobg_dark.png" width="800" height="240" alt="MatTalX, back to the home page"></a>
+            <nav aria-label="Site">
+                <a href="../">Home</a>
+                <a href="../web-version/">Demo</a>
+                <a href="https://github.com/samueleblanc/MatTalX" target="_blank" class="iconlink" title="GitHub"><img src="../images/github_dark.png" width="256" height="256" alt="GitHub"></a>
+            </nav>
         </header>
 
         <div id="layout">
@@ -38,15 +43,15 @@
                 <a href="#differences">How it differs from LaTeX</a>
                 <a href="#your-own">Building your own commands</a>
                 <p class="navhead">Commands</p>
-                <a href="#operators">Operators <span class="count">124</span></a>
-                <a href="#relations">Relations <span class="count">132</span></a>
-                <a href="#arrows">Arrows <span class="count">83</span></a>
-                <a href="#greek-letters">Greek letters <span class="count">56</span></a>
+                <a href="#operators">Operators <span class="count">159</span></a>
+                <a href="#relations">Relations <span class="count">186</span></a>
+                <a href="#arrows">Arrows <span class="count">84</span></a>
+                <a href="#greek-letters">Greek letters <span class="count">81</span></a>
                 <a href="#hebrew-letters">Hebrew letters <span class="count">4</span></a>
                 <a href="#fonts">Fonts <span class="count">14</span></a>
                 <a href="#spaces">Spaces <span class="count">4</span></a>
                 <a href="#roots-and-fractions">Roots and fractions <span class="count">3</span></a>
-                <a href="#combining-symbols">Combining symbols <span class="count">22</span></a>
+                <a href="#combining-symbols">Combining symbols <span class="count">25</span></a>
                 <a href="#chess">Chess <span class="count">12</span></a>
                 <a href="#card-games">Card games <span class="count">8</span></a>
                 <a href="#money">Money <span class="count">16</span></a>
@@ -55,16 +60,16 @@
                 <a href="#building-your-own">Building your own <span class="count">6</span></a>
                 <a href="#music">Music <span class="count">10</span></a>
                 <a href="#box-drawing">Box drawing <span class="count">33</span></a>
-                <a href="#other-symbols">Other symbols <span class="count">90</span></a>
+                <a href="#other-symbols">Other symbols <span class="count">198</span></a>
                 <a href="#superscript">Superscript <span class="count">69</span></a>
                 <a href="#subscript">Subscript <span class="count">60</span></a>
                 <a href="#outside-math-mode">Outside math mode <span class="count">54</span></a>
             </nav>
 
             <main>
-                <h1>Documentation</h1>
+                <h1>Documentation <span id="version">v 3.2.0</span></h1>
                 <p id="lede">Every command MatTalX knows and the character it gives &mdash;
-                    860 of them &mdash; with the delimiters, the shortcuts, and what it
+                    1086 of them &mdash; with the delimiters, the shortcuts, and what it
                     cannot do. Click any symbol to copy it.</p>
 
                 <div id="searchbar">
@@ -82,7 +87,7 @@
         <section id="start" class="prose">
             <h2>Getting started</h2>
             <p>MatTalX turns a LaTeX command into the Unicode character it stands for.
-            <code>\alpha</code> becomes 𝛼, <code>\implies</code> becomes ⟹, <code>x^2</code> becomes 𝑥².
+            <code>$\alpha$</code> becomes 𝛼, <code>$\implies$</code> becomes ⟹, <code>$x^2$</code> becomes 𝑥².
             The result is ordinary text, so it can be sent through anything that carries text: a
             message, an email, a commit message, a post.</p>
             <p>There are three ways to use it. In the popup, write in the first box and press
@@ -117,9 +122,10 @@
             leaves them alone afterwards, so a shortcut added in an update can start unbound. If one
             does nothing, open <b>Settings</b>: it lists what each is bound to, and has a button to
             the page where the browser lets you change them.</p>
-            <p>Some editors keep their own copy of what you type and refuse to be written into —
-            Google Docs, Notion, Slack and anything else built on a rich-text framework. In those,
-            MatTalX converts and puts the result on your clipboard instead, and tells you it has.</p>
+            <p>Some editors keep their own copy of what you type: 𝕏, Discord, Messenger, Slack and
+            Reddit are the common ones. There, MatTalX pastes the converted text for you. If the editor
+            refuses it, the text is on your clipboard, MatTalX tells you so, and
+            <kbd>Ctrl</kbd>+<kbd>V</kbd> finishes the job.</p>
         </section>
         <section id="differences" class="prose">
             <h2>How it differs from LaTeX</h2>
@@ -139,16 +145,24 @@
             <p>Under <b>Settings → Commands &amp; operators</b>, <b>Build</b> adds a row. Four kinds
             can be written:</p>
             <table class="cmds wide">
-                <tr><td class="cmd"><code>\newcommand</code></td><td>A name of your own for something MatTalX already knows: <code>{\reals}{\mathbb R}</code>.</td></tr>
+                <tr><td class="cmd"><code>\newcommand</code></td><td>A name of your own for something MatTalX already knows: <code>{\reals}{\mathbb R}</code>. It can take arguments, as below.</td></tr>
                 <tr><td class="cmd"><code>\renewcommand</code></td><td>The same, for a name MatTalX already uses, which yours then replaces.</td></tr>
-                <tr><td class="cmd"><code>\DeclareMathOperator</code></td><td>An operator, which takes an argument: <code>{\Exp}{\mathbb E}</code> then gives 𝔼[𝑋] for <code>\Exp{X}</code>.</td></tr>
+                <tr><td class="cmd"><code>\DeclareMathOperator</code></td><td>An operator, which takes an argument: <code>{\Exp}{\mathbb E}</code> then gives 𝔼[𝑋] for <code>$\Exp{X}$</code>.</td></tr>
                 <tr><td class="cmd"><code>\DeclareUnicodeCharacter</code></td><td>A character by its code point, for anything MatTalX has no name for.</td></tr>
+            </table>
+            <p><b>With arguments.</b> <code>\newcommand</code> and <code>\renewcommand</code> take up to
+            nine. Write how many in the square brackets of the row, then <code>#1</code>, <code>#2</code>
+            and so on where they go. Give the first one a default value and it becomes optional.</p>
+            <table class="cmds wide">
+                <tr><td class="cmd"><code>{\norm}[1]{\|#1\|}</code></td><td><code>$\norm{x}$</code> gives <span class="sym">‖𝑥‖</span></td></tr>
+                <tr><td class="cmd"><code>{\inner}[2]{\langle #1, #2 \rangle}</code></td><td><code>$\inner{u}{v}$</code> gives <span class="sym">⟨𝑢,𝑣⟩</span></td></tr>
+                <tr><td class="cmd"><code>{\ball}[2][1]{B_{#1}(#2)}</code></td><td><code>$\ball{x}$</code> gives <span class="sym">𝐵₁(𝑥)</span>, and <code>$\ball[r]{x}$</code> gives <span class="sym">𝐵ᵣ(𝑥)</span></td></tr>
             </table>
             <p>Your own commands are suggested before the built-in ones, and they are remembered.</p>
         </section>
 
         <section id="operators" class="commands">
-            <h2>Operators <span class="count">124</span></h2>
+            <h2>Operators <span class="count">159</span></h2>
             <ul class="cmds">
                 <li><code>\times</code><span class="sym" tabindex="0" role="button" title="Copy">×</span></li>
                 <li><code>\rtimes</code><span class="sym" tabindex="0" role="button" title="Copy">⋊</span></li>
@@ -256,7 +270,7 @@
                 <li><code>\boxminus</code><span class="sym" tabindex="0" role="button" title="Copy">⊟</span></li>
                 <li><code>\boxtimes</code><span class="sym" tabindex="0" role="button" title="Copy">⊠</span></li>
                 <li><code>\boxdot</code><span class="sym" tabindex="0" role="button" title="Copy">⊡</span></li>
-                <li><code>\amalg</code><span class="sym" tabindex="0" role="button" title="Copy">∐</span></li>
+                <li><code>\amalg</code><span class="sym" tabindex="0" role="button" title="Copy">⨿</span></li>
                 <li><code>\tprime</code><span class="sym" tabindex="0" role="button" title="Copy">‴</span></li>
                 <li><code>\lthree</code><span class="sym" tabindex="0" role="button" title="Copy">⋋</span></li>
                 <li><code>\rthree</code><span class="sym" tabindex="0" role="button" title="Copy">⋌</span></li>
@@ -274,10 +288,45 @@
                 <li><code>\divideontimes</code><span class="sym" tabindex="0" role="button" title="Copy">⋇</span></li>
                 <li><code>\smashtimes</code><span class="sym" tabindex="0" role="button" title="Copy">⨳</span></li>
                 <li><code>\fracline</code><span class="sym" tabindex="0" role="button" title="Copy">∕</span></li>
+                <li><code>\bigcap</code><span class="sym" tabindex="0" role="button" title="Copy">⋂</span></li>
+                <li><code>\bigcup</code><span class="sym" tabindex="0" role="button" title="Copy">⋃</span></li>
+                <li><code>\bigvee</code><span class="sym" tabindex="0" role="button" title="Copy">⋁</span></li>
+                <li><code>\bigwedge</code><span class="sym" tabindex="0" role="button" title="Copy">⋀</span></li>
+                <li><code>\bigsqcup</code><span class="sym" tabindex="0" role="button" title="Copy">⨆</span></li>
+                <li><code>\bigsqcap</code><span class="sym" tabindex="0" role="button" title="Copy">⨅</span></li>
+                <li><code>\biguplus</code><span class="sym" tabindex="0" role="button" title="Copy">⨄</span></li>
+                <li><code>\bigtimes</code><span class="sym" tabindex="0" role="button" title="Copy">⨉</span></li>
+                <li><code>\coprod</code><span class="sym" tabindex="0" role="button" title="Copy">∐</span></li>
+                <li><code>\Join</code><span class="sym" tabindex="0" role="button" title="Copy">⨝</span></li>
+                <li><code>\exp</code><span class="sym" tabindex="0" role="button" title="Copy">exp</span></li>
+                <li><code>\sinh</code><span class="sym" tabindex="0" role="button" title="Copy">sinh</span></li>
+                <li><code>\cosh</code><span class="sym" tabindex="0" role="button" title="Copy">cosh</span></li>
+                <li><code>\tanh</code><span class="sym" tabindex="0" role="button" title="Copy">tanh</span></li>
+                <li><code>\coth</code><span class="sym" tabindex="0" role="button" title="Copy">coth</span></li>
+                <li><code>\sup</code><span class="sym" tabindex="0" role="button" title="Copy">sup</span></li>
+                <li><code>\inf</code><span class="sym" tabindex="0" role="button" title="Copy">inf</span></li>
+                <li><code>\limsup</code><span class="sym" tabindex="0" role="button" title="Copy">lim sup</span></li>
+                <li><code>\liminf</code><span class="sym" tabindex="0" role="button" title="Copy">lim inf</span></li>
+                <li><code>\injlim</code><span class="sym" tabindex="0" role="button" title="Copy">inj lim</span></li>
+                <li><code>\projlim</code><span class="sym" tabindex="0" role="button" title="Copy">proj lim</span></li>
+                <li><code>\gcd</code><span class="sym" tabindex="0" role="button" title="Copy">gcd</span></li>
+                <li><code>\deg</code><span class="sym" tabindex="0" role="button" title="Copy">deg</span></li>
+                <li><code>\dim</code><span class="sym" tabindex="0" role="button" title="Copy">dim</span></li>
+                <li><code>\ker</code><span class="sym" tabindex="0" role="button" title="Copy">ker</span></li>
+                <li><code>\hom</code><span class="sym" tabindex="0" role="button" title="Copy">hom</span></li>
+                <li><code>\arg</code><span class="sym" tabindex="0" role="button" title="Copy">arg</span></li>
+                <li><code>\Pr</code><span class="sym" tabindex="0" role="button" title="Copy">Pr</span></li>
+                <li><code>\dotplus</code><span class="sym" tabindex="0" role="button" title="Copy">∔</span></li>
+                <li><code>\intercal</code><span class="sym" tabindex="0" role="button" title="Copy">⊺</span></li>
+                <li><code>\circledcirc</code><span class="sym" tabindex="0" role="button" title="Copy">⊚</span></li>
+                <li><code>\circleddash</code><span class="sym" tabindex="0" role="button" title="Copy">⊝</span></li>
+                <li><code>\doublebarwedge</code><span class="sym" tabindex="0" role="button" title="Copy">⩞</span></li>
+                <li><code>\cupdot</code><span class="sym" tabindex="0" role="button" title="Copy">⊍</span></li>
+                <li><code>\cupleftarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⊌</span></li>
             </ul>
         </section>
         <section id="relations" class="commands">
-            <h2>Relations <span class="count">132</span></h2>
+            <h2>Relations <span class="count">186</span></h2>
             <ul class="cmds">
                 <li><code>\forall</code><span class="sym" tabindex="0" role="button" title="Copy">∀</span></li>
                 <li><code>\exists</code><span class="sym" tabindex="0" role="button" title="Copy">∃</span></li>
@@ -368,7 +417,7 @@
                 <li><code>\nmid</code><span class="sym" tabindex="0" role="button" title="Copy">∤</span></li>
                 <li><code>\asymp</code><span class="sym" tabindex="0" role="button" title="Copy">≍</span></li>
                 <li><code>\neg</code><span class="sym" tabindex="0" role="button" title="Copy">¬</span></li>
-                <li><code>\bowtie</code><span class="sym" tabindex="0" role="button" title="Copy">⨝</span></li>
+                <li><code>\bowtie</code><span class="sym" tabindex="0" role="button" title="Copy">⋈</span></li>
                 <li><code>\vdash</code><span class="sym" tabindex="0" role="button" title="Copy">⊢</span></li>
                 <li><code>\nvdash</code><span class="sym" tabindex="0" role="button" title="Copy">⊬</span></li>
                 <li><code>\dashv</code><span class="sym" tabindex="0" role="button" title="Copy">⊣</span></li>
@@ -411,10 +460,64 @@
                 <li><code>\grad</code><span class="sym" tabindex="0" role="button" title="Copy">grad</span></li>
                 <li><code>\curl</code><span class="sym" tabindex="0" role="button" title="Copy">curl</span></li>
                 <li><code>\ratio</code><span class="sym" tabindex="0" role="button" title="Copy">∶</span></li>
+                <li><code>\leqq</code><span class="sym" tabindex="0" role="button" title="Copy">≦</span></li>
+                <li><code>\geqq</code><span class="sym" tabindex="0" role="button" title="Copy">≧</span></li>
+                <li><code>\lesssim</code><span class="sym" tabindex="0" role="button" title="Copy">≲</span></li>
+                <li><code>\gtrsim</code><span class="sym" tabindex="0" role="button" title="Copy">≳</span></li>
+                <li><code>\lessapprox</code><span class="sym" tabindex="0" role="button" title="Copy">⪅</span></li>
+                <li><code>\gtrapprox</code><span class="sym" tabindex="0" role="button" title="Copy">⪆</span></li>
+                <li><code>\lessgtr</code><span class="sym" tabindex="0" role="button" title="Copy">≶</span></li>
+                <li><code>\gtrless</code><span class="sym" tabindex="0" role="button" title="Copy">≷</span></li>
+                <li><code>\lessdot</code><span class="sym" tabindex="0" role="button" title="Copy">⋖</span></li>
+                <li><code>\gtrdot</code><span class="sym" tabindex="0" role="button" title="Copy">⋗</span></li>
+                <li><code>\lesseqgtr</code><span class="sym" tabindex="0" role="button" title="Copy">⋚</span></li>
+                <li><code>\gtreqless</code><span class="sym" tabindex="0" role="button" title="Copy">⋛</span></li>
+                <li><code>\lesseqqgtr</code><span class="sym" tabindex="0" role="button" title="Copy">⪋</span></li>
+                <li><code>\gtreqqless</code><span class="sym" tabindex="0" role="button" title="Copy">⪌</span></li>
+                <li><code>\eqslantless</code><span class="sym" tabindex="0" role="button" title="Copy">⪕</span></li>
+                <li><code>\eqslantgtr</code><span class="sym" tabindex="0" role="button" title="Copy">⪖</span></li>
+                <li><code>\eqless</code><span class="sym" tabindex="0" role="button" title="Copy">⋜</span></li>
+                <li><code>\eqgtr</code><span class="sym" tabindex="0" role="button" title="Copy">⋝</span></li>
+                <li><code>\precsim</code><span class="sym" tabindex="0" role="button" title="Copy">≾</span></li>
+                <li><code>\succsim</code><span class="sym" tabindex="0" role="button" title="Copy">≿</span></li>
+                <li><code>\precapprox</code><span class="sym" tabindex="0" role="button" title="Copy">⪷</span></li>
+                <li><code>\succapprox</code><span class="sym" tabindex="0" role="button" title="Copy">⪸</span></li>
+                <li><code>\curlyeqprec</code><span class="sym" tabindex="0" role="button" title="Copy">⋞</span></li>
+                <li><code>\curlyeqsucc</code><span class="sym" tabindex="0" role="button" title="Copy">⋟</span></li>
+                <li><code>\subseteqq</code><span class="sym" tabindex="0" role="button" title="Copy">⫅</span></li>
+                <li><code>\supseteqq</code><span class="sym" tabindex="0" role="button" title="Copy">⫆</span></li>
+                <li><code>\subsetneq</code><span class="sym" tabindex="0" role="button" title="Copy">⊊</span></li>
+                <li><code>\supsetneq</code><span class="sym" tabindex="0" role="button" title="Copy">⊋</span></li>
+                <li><code>\subsetneqq</code><span class="sym" tabindex="0" role="button" title="Copy">⫋</span></li>
+                <li><code>\supsetneqq</code><span class="sym" tabindex="0" role="button" title="Copy">⫌</span></li>
+                <li><code>\approxeq</code><span class="sym" tabindex="0" role="button" title="Copy">≊</span></li>
+                <li><code>\eqsim</code><span class="sym" tabindex="0" role="button" title="Copy">≂</span></li>
+                <li><code>\backsimeq</code><span class="sym" tabindex="0" role="button" title="Copy">⋍</span></li>
+                <li><code>\Bumpeq</code><span class="sym" tabindex="0" role="button" title="Copy">≎</span></li>
+                <li><code>\bumpeq</code><span class="sym" tabindex="0" role="button" title="Copy">≏</span></li>
+                <li><code>\Doteq</code><span class="sym" tabindex="0" role="button" title="Copy">≑</span></li>
+                <li><code>\risingdotseq</code><span class="sym" tabindex="0" role="button" title="Copy">≓</span></li>
+                <li><code>\fallingdotseq</code><span class="sym" tabindex="0" role="button" title="Copy">≒</span></li>
+                <li><code>\circeq</code><span class="sym" tabindex="0" role="button" title="Copy">≗</span></li>
+                <li><code>\eqcirc</code><span class="sym" tabindex="0" role="button" title="Copy">≖</span></li>
+                <li><code>\Vvdash</code><span class="sym" tabindex="0" role="button" title="Copy">⊪</span></li>
+                <li><code>\nequiv</code><span class="sym" tabindex="0" role="button" title="Copy">≢</span></li>
+                <li><code>\napprox</code><span class="sym" tabindex="0" role="button" title="Copy">≉</span></li>
+                <li><code>\nasymp</code><span class="sym" tabindex="0" role="button" title="Copy">≭</span></li>
+                <li><code>\nsqsubseteq</code><span class="sym" tabindex="0" role="button" title="Copy">⋢</span></li>
+                <li><code>\nsqsupseteq</code><span class="sym" tabindex="0" role="button" title="Copy">⋣</span></li>
+                <li><code>\sqsubsetneq</code><span class="sym" tabindex="0" role="button" title="Copy">⋤</span></li>
+                <li><code>\sqsupsetneq</code><span class="sym" tabindex="0" role="button" title="Copy">⋥</span></li>
+                <li><code>\nlesssim</code><span class="sym" tabindex="0" role="button" title="Copy">≴</span></li>
+                <li><code>\ngtrsim</code><span class="sym" tabindex="0" role="button" title="Copy">≵</span></li>
+                <li><code>\nlessgtr</code><span class="sym" tabindex="0" role="button" title="Copy">≸</span></li>
+                <li><code>\ngtrless</code><span class="sym" tabindex="0" role="button" title="Copy">≹</span></li>
+                <li><code>\equalparallel</code><span class="sym" tabindex="0" role="button" title="Copy">⋕</span></li>
+                <li><code>\shortmid</code><span class="sym" tabindex="0" role="button" title="Copy">∣</span></li>
             </ul>
         </section>
         <section id="arrows" class="commands">
-            <h2>Arrows <span class="count">83</span></h2>
+            <h2>Arrows <span class="count">84</span></h2>
             <ul class="cmds">
                 <li><code>\Rightarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⇒</span></li>
                 <li><code>\Leftarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⇐</span></li>
@@ -441,7 +544,7 @@
                 <li><code>\Longrightarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⟹</span></li>
                 <li><code>\Leftrightarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⇔</span></li>
                 <li><code>\iff</code><span class="sym" tabindex="0" role="button" title="Copy">⟺</span></li>
-                <li><code>\mapsto</code><span class="sym" tabindex="0" role="button" title="Copy">⟼</span></li>
+                <li><code>\mapsto</code><span class="sym" tabindex="0" role="button" title="Copy">↦</span></li>
                 <li><code>\rightleftharpoons</code><span class="sym" tabindex="0" role="button" title="Copy">⇌</span></li>
                 <li><code>\leftrightharpoons</code><span class="sym" tabindex="0" role="button" title="Copy">⇋</span></li>
                 <li><code>\rightharpoonup</code><span class="sym" tabindex="0" role="button" title="Copy">⇀</span></li>
@@ -499,68 +602,94 @@
                 <li><code>\tildeabovearrow</code><span class="sym" tabindex="0" role="button" title="Copy">⥲</span></li>
                 <li><code>\tildebelowarrow</code><span class="sym" tabindex="0" role="button" title="Copy">⥴</span></li>
                 <li><code>\equalabovearrow</code><span class="sym" tabindex="0" role="button" title="Copy">⥱</span></li>
+                <li><code>\longmapsto</code><span class="sym" tabindex="0" role="button" title="Copy">⟼</span></li>
             </ul>
         </section>
         <section id="greek-letters" class="commands">
-            <h2>Greek letters <span class="count">56</span></h2>
+            <h2>Greek letters <span class="count">81</span></h2>
             <p class="note">Two forms are listed: the mathematical italic MatTalX uses by default, and the upright one you get with <b>Mathematical font</b> unticked.</p>
             <ul class="cmds">
                 <li><code>\Alpha</code><span class="sym" tabindex="0" role="button" title="Copy">𝛢 Α</span></li>
+                <li><code>\varAlpha</code><span class="sym" tabindex="0" role="button" title="Copy">𝛢 𝛢</span></li>
                 <li><code>\alpha</code><span class="sym" tabindex="0" role="button" title="Copy">𝛼 α</span></li>
                 <li><code>\Beta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛣 Β</span></li>
+                <li><code>\varBeta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛣 𝛣</span></li>
                 <li><code>\beta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛽 β</span></li>
                 <li><code>\Gamma</code><span class="sym" tabindex="0" role="button" title="Copy">𝛤 Γ</span></li>
+                <li><code>\varGamma</code><span class="sym" tabindex="0" role="button" title="Copy">𝛤 𝛤</span></li>
                 <li><code>\gamma</code><span class="sym" tabindex="0" role="button" title="Copy">𝛾 γ</span></li>
-                <li><code>\Delta</code><span class="sym" tabindex="0" role="button" title="Copy">Δ Δ</span></li>
+                <li><code>\Delta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛥 Δ</span></li>
                 <li><code>\varDelta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛥 𝛥</span></li>
                 <li><code>\delta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛿 δ</span></li>
                 <li><code>\Epsilon</code><span class="sym" tabindex="0" role="button" title="Copy">𝛦 Ε</span></li>
+                <li><code>\varEpsilon</code><span class="sym" tabindex="0" role="button" title="Copy">𝛦 𝛦</span></li>
                 <li><code>\epsilon</code><span class="sym" tabindex="0" role="button" title="Copy">ϵ ϵ</span></li>
                 <li><code>\varepsilon</code><span class="sym" tabindex="0" role="button" title="Copy">ε ε</span></li>
                 <li><code>\Zeta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛧 Ζ</span></li>
+                <li><code>\varZeta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛧 𝛧</span></li>
                 <li><code>\zeta</code><span class="sym" tabindex="0" role="button" title="Copy">𝜁 ζ</span></li>
                 <li><code>\Eta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛨 Η</span></li>
+                <li><code>\varEta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛨 𝛨</span></li>
                 <li><code>\eta</code><span class="sym" tabindex="0" role="button" title="Copy">𝜂 η</span></li>
-                <li><code>\Theta</code><span class="sym" tabindex="0" role="button" title="Copy">Θ Θ</span></li>
+                <li><code>\Theta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛩 Θ</span></li>
+                <li><code>\varTheta</code><span class="sym" tabindex="0" role="button" title="Copy">𝛩 𝛩</span></li>
                 <li><code>\theta</code><span class="sym" tabindex="0" role="button" title="Copy">𝜃 θ</span></li>
                 <li><code>\vartheta</code><span class="sym" tabindex="0" role="button" title="Copy">𝜗 ϑ</span></li>
                 <li><code>\Iota</code><span class="sym" tabindex="0" role="button" title="Copy">𝛪 Ι</span></li>
+                <li><code>\varIota</code><span class="sym" tabindex="0" role="button" title="Copy">𝛪 𝛪</span></li>
                 <li><code>\iota</code><span class="sym" tabindex="0" role="button" title="Copy">𝜄 ι</span></li>
                 <li><code>\Kappa</code><span class="sym" tabindex="0" role="button" title="Copy">𝛫 Κ</span></li>
+                <li><code>\varKappa</code><span class="sym" tabindex="0" role="button" title="Copy">𝛫 𝛫</span></li>
                 <li><code>\kappa</code><span class="sym" tabindex="0" role="button" title="Copy">𝜅 κ</span></li>
                 <li><code>\varkappa</code><span class="sym" tabindex="0" role="button" title="Copy">𝜘 ϰ</span></li>
                 <li><code>\Lambda</code><span class="sym" tabindex="0" role="button" title="Copy">𝛬 Λ</span></li>
+                <li><code>\varLambda</code><span class="sym" tabindex="0" role="button" title="Copy">𝛬 𝛬</span></li>
                 <li><code>\lambda</code><span class="sym" tabindex="0" role="button" title="Copy">𝜆 λ</span></li>
                 <li><code>\Mu</code><span class="sym" tabindex="0" role="button" title="Copy">𝛭 Μ</span></li>
+                <li><code>\varMu</code><span class="sym" tabindex="0" role="button" title="Copy">𝛭 𝛭</span></li>
                 <li><code>\mu</code><span class="sym" tabindex="0" role="button" title="Copy">𝜇 μ</span></li>
                 <li><code>\Nu</code><span class="sym" tabindex="0" role="button" title="Copy">𝛮 Ν</span></li>
+                <li><code>\varNu</code><span class="sym" tabindex="0" role="button" title="Copy">𝛮 𝛮</span></li>
                 <li><code>\nu</code><span class="sym" tabindex="0" role="button" title="Copy">𝜈 ν</span></li>
-                <li><code>\Xi</code><span class="sym" tabindex="0" role="button" title="Copy">Ξ Ξ</span></li>
+                <li><code>\Xi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛯 Ξ</span></li>
+                <li><code>\varXi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛯 𝛯</span></li>
                 <li><code>\xi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜉 ξ</span></li>
                 <li><code>\Omicron</code><span class="sym" tabindex="0" role="button" title="Copy">𝛰 Ο</span></li>
+                <li><code>\varOmicron</code><span class="sym" tabindex="0" role="button" title="Copy">𝛰 𝛰</span></li>
                 <li><code>\omicron</code><span class="sym" tabindex="0" role="button" title="Copy">𝜊 ο</span></li>
                 <li><code>\Pi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛱 Π</span></li>
+                <li><code>\varPi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛱 𝛱</span></li>
                 <li><code>\pi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜋 π</span></li>
                 <li><code>\varpi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜛 ϖ</span></li>
                 <li><code>\Rho</code><span class="sym" tabindex="0" role="button" title="Copy">𝛲 Ρ</span></li>
+                <li><code>\varRho</code><span class="sym" tabindex="0" role="button" title="Copy">𝛲 𝛲</span></li>
                 <li><code>\rho</code><span class="sym" tabindex="0" role="button" title="Copy">𝜌 ρ</span></li>
                 <li><code>\varrho</code><span class="sym" tabindex="0" role="button" title="Copy">𝜚 ϱ</span></li>
                 <li><code>\Sigma</code><span class="sym" tabindex="0" role="button" title="Copy">𝛴 Σ</span></li>
+                <li><code>\varSigma</code><span class="sym" tabindex="0" role="button" title="Copy">𝛴 𝛴</span></li>
                 <li><code>\sigma</code><span class="sym" tabindex="0" role="button" title="Copy">𝜎 σ</span></li>
                 <li><code>\varsigma</code><span class="sym" tabindex="0" role="button" title="Copy">𝜍 ς</span></li>
                 <li><code>\Tau</code><span class="sym" tabindex="0" role="button" title="Copy">𝛵 Τ</span></li>
+                <li><code>\varTau</code><span class="sym" tabindex="0" role="button" title="Copy">𝛵 𝛵</span></li>
                 <li><code>\tau</code><span class="sym" tabindex="0" role="button" title="Copy">𝜏 τ</span></li>
                 <li><code>\Upsilon</code><span class="sym" tabindex="0" role="button" title="Copy">𝛶 Υ</span></li>
+                <li><code>\varUpsilon</code><span class="sym" tabindex="0" role="button" title="Copy">𝛶 𝛶</span></li>
                 <li><code>\upsilon</code><span class="sym" tabindex="0" role="button" title="Copy">𝜐 υ</span></li>
-                <li><code>\Phi</code><span class="sym" tabindex="0" role="button" title="Copy">Φ Φ</span></li>
+                <li><code>\Phi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛷 Φ</span></li>
+                <li><code>\varPhi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛷 𝛷</span></li>
                 <li><code>\phi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜙 ϕ</span></li>
                 <li><code>\varphi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜑 φ</span></li>
                 <li><code>\Chi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛸 Χ</span></li>
+                <li><code>\varChi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛸 𝛸</span></li>
                 <li><code>\chi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜒 χ</span></li>
                 <li><code>\Psi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛹 Ψ</span></li>
+                <li><code>\varPsi</code><span class="sym" tabindex="0" role="button" title="Copy">𝛹 𝛹</span></li>
                 <li><code>\psi</code><span class="sym" tabindex="0" role="button" title="Copy">𝜓 ψ</span></li>
-                <li><code>\Omega</code><span class="sym" tabindex="0" role="button" title="Copy">Ω Ω</span></li>
+                <li><code>\Omega</code><span class="sym" tabindex="0" role="button" title="Copy">𝛺 Ω</span></li>
+                <li><code>\varOmega</code><span class="sym" tabindex="0" role="button" title="Copy">𝛺 𝛺</span></li>
                 <li><code>\omega</code><span class="sym" tabindex="0" role="button" title="Copy">𝜔 ω</span></li>
+                <li><code>\imath</code><span class="sym" tabindex="0" role="button" title="Copy">𝚤 ı</span></li>
+                <li><code>\jmath</code><span class="sym" tabindex="0" role="button" title="Copy">𝚥 ȷ</span></li>
             </ul>
         </section>
         <section id="hebrew-letters" class="commands">
@@ -610,7 +739,7 @@
             </ul>
         </section>
         <section id="combining-symbols" class="commands">
-            <h2>Combining symbols <span class="count">22</span></h2>
+            <h2>Combining symbols <span class="count">25</span></h2>
             <p class="note">These take an argument and sit on it, so they are the one place MatTalX builds a symbol rather than looking one up. They are shown here with <b>Mathematical font</b> unticked, which is how they usually look best: the command then reaches a character that already exists &mdash; Â rather than an A with a circumflex left on top of it for the renderer to stack.</p>
             <ul class="cmds">
                 <li><code>\overline{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → A̅</span></li>
@@ -635,6 +764,9 @@
                 <li><code>\check{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → Ǎ</span></li>
                 <li><code>\breve{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → Ă</span></li>
                 <li><code>\bar{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → Ā</span></li>
+                <li><code>\dddot{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → A⃛</span></li>
+                <li><code>\ddddot{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → A⃜</span></li>
+                <li><code>\overleftarrow{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → A⃖</span></li>
             </ul>
         </section>
         <section id="chess" class="commands">
@@ -835,7 +967,7 @@
             </ul>
         </section>
         <section id="other-symbols" class="commands">
-            <h2>Other symbols <span class="count">90</span></h2>
+            <h2>Other symbols <span class="count">198</span></h2>
             <ul class="cmds">
                 <li><code>\LaTeX</code><span class="sym" tabindex="0" role="button" title="Copy">𝐿ᴬ𝑇ᴇ𝑋</span></li>
                 <li><code>\TeX</code><span class="sym" tabindex="0" role="button" title="Copy">𝑇ᴇ𝑋</span></li>
@@ -914,7 +1046,115 @@
                 <li><code>\femalefemale</code><span class="sym" tabindex="0" role="button" title="Copy">⚢</span></li>
                 <li><code>\femalemale</code><span class="sym" tabindex="0" role="button" title="Copy">⚤</span></li>
                 <li><code>\</code><span class="sym" tabindex="0" role="button" title="Copy">\</span></li>
-                <li><code>\,</code><span class="sym" tabindex="0" role="button" title="Copy"> </span></li>
+                <li><code>\triangle</code><span class="sym" tabindex="0" role="button" title="Copy">△</span></li>
+                <li><code>\bigtriangleup</code><span class="sym" tabindex="0" role="button" title="Copy">△</span></li>
+                <li><code>\bigtriangledown</code><span class="sym" tabindex="0" role="button" title="Copy">▽</span></li>
+                <li><code>\vartriangle</code><span class="sym" tabindex="0" role="button" title="Copy">▵</span></li>
+                <li><code>\triangledown</code><span class="sym" tabindex="0" role="button" title="Copy">▿</span></li>
+                <li><code>\blacktriangle</code><span class="sym" tabindex="0" role="button" title="Copy">▴</span></li>
+                <li><code>\blacktriangledown</code><span class="sym" tabindex="0" role="button" title="Copy">▾</span></li>
+                <li><code>\blacktriangleleft</code><span class="sym" tabindex="0" role="button" title="Copy">◀</span></li>
+                <li><code>\blacktriangleright</code><span class="sym" tabindex="0" role="button" title="Copy">▶</span></li>
+                <li><code>\bigcirc</code><span class="sym" tabindex="0" role="button" title="Copy">◯</span></li>
+                <li><code>\lozenge</code><span class="sym" tabindex="0" role="button" title="Copy">◊</span></li>
+                <li><code>\blacklozenge</code><span class="sym" tabindex="0" role="button" title="Copy">⧫</span></li>
+                <li><code>\Diamond</code><span class="sym" tabindex="0" role="button" title="Copy">◇</span></li>
+                <li><code>\bigstar</code><span class="sym" tabindex="0" role="button" title="Copy">★</span></li>
+                <li><code>\checkmark</code><span class="sym" tabindex="0" role="button" title="Copy">✓</span></li>
+                <li><code>\maltese</code><span class="sym" tabindex="0" role="button" title="Copy">✠</span></li>
+                <li><code>\circledS</code><span class="sym" tabindex="0" role="button" title="Copy">Ⓢ</span></li>
+                <li><code>\complement</code><span class="sym" tabindex="0" role="button" title="Copy">∁</span></li>
+                <li><code>\diagup</code><span class="sym" tabindex="0" role="button" title="Copy">╱</span></li>
+                <li><code>\diagdown</code><span class="sym" tabindex="0" role="button" title="Copy">╲</span></li>
+                <li><code>\Finv</code><span class="sym" tabindex="0" role="button" title="Copy">Ⅎ</span></li>
+                <li><code>\Game</code><span class="sym" tabindex="0" role="button" title="Copy">⅁</span></li>
+                <li><code>\eth</code><span class="sym" tabindex="0" role="button" title="Copy">ð</span></li>
+                <li><code>\digamma</code><span class="sym" tabindex="0" role="button" title="Copy">ϝ</span></li>
+                <li><code>\backprime</code><span class="sym" tabindex="0" role="button" title="Copy">‵</span></li>
+                <li><code>\ulcorner</code><span class="sym" tabindex="0" role="button" title="Copy">⌜</span></li>
+                <li><code>\urcorner</code><span class="sym" tabindex="0" role="button" title="Copy">⌝</span></li>
+                <li><code>\llcorner</code><span class="sym" tabindex="0" role="button" title="Copy">⌞</span></li>
+                <li><code>\lrcorner</code><span class="sym" tabindex="0" role="button" title="Copy">⌟</span></li>
+                <li><code>\Re</code><span class="sym" tabindex="0" role="button" title="Copy">ℜ</span></li>
+                <li><code>\vert</code><span class="sym" tabindex="0" role="button" title="Copy">|</span></li>
+                <li><code>\Vert</code><span class="sym" tabindex="0" role="button" title="Copy">‖</span></li>
+                <li><code>\|</code><span class="sym" tabindex="0" role="button" title="Copy">‖</span></li>
+                <li><code>\lbrace</code><span class="sym" tabindex="0" role="button" title="Copy">{</span></li>
+                <li><code>\rbrace</code><span class="sym" tabindex="0" role="button" title="Copy">}</span></li>
+                <li><code>\lgroup</code><span class="sym" tabindex="0" role="button" title="Copy">⟮</span></li>
+                <li><code>\rgroup</code><span class="sym" tabindex="0" role="button" title="Copy">⟯</span></li>
+                <li><code>\lmoustache</code><span class="sym" tabindex="0" role="button" title="Copy">⎰</span></li>
+                <li><code>\rmoustache</code><span class="sym" tabindex="0" role="button" title="Copy">⎱</span></li>
+                <li><code>\overbrace</code><span class="sym" tabindex="0" role="button" title="Copy">⏞</span></li>
+                <li><code>\underbrace</code><span class="sym" tabindex="0" role="button" title="Copy">⏟</span></li>
+                <li><code>\overparen</code><span class="sym" tabindex="0" role="button" title="Copy">⏜</span></li>
+                <li><code>\underparen</code><span class="sym" tabindex="0" role="button" title="Copy">⏝</span></li>
+                <li><code>\overbracket</code><span class="sym" tabindex="0" role="button" title="Copy">⎴</span></li>
+                <li><code>\underbracket</code><span class="sym" tabindex="0" role="button" title="Copy">⎵</span></li>
+                <li><code>\le</code><span class="sym" tabindex="0" role="button" title="Copy">≤</span></li>
+                <li><code>\ge</code><span class="sym" tabindex="0" role="button" title="Copy">≥</span></li>
+                <li><code>\ne</code><span class="sym" tabindex="0" role="button" title="Copy">≠</span></li>
+                <li><code>\gets</code><span class="sym" tabindex="0" role="button" title="Copy">←</span></li>
+                <li><code>\owns</code><span class="sym" tabindex="0" role="button" title="Copy">∋</span></li>
+                <li><code>\lnot</code><span class="sym" tabindex="0" role="button" title="Copy">¬</span></li>
+                <li><code>\Im</code><span class="sym" tabindex="0" role="button" title="Copy">ℑ</span></li>
+                <li><code>\hslash</code><span class="sym" tabindex="0" role="button" title="Copy">ℏ</span></li>
+                <li><code>\varnothing</code><span class="sym" tabindex="0" role="button" title="Copy">∅</span></li>
+                <li><code>\surd</code><span class="sym" tabindex="0" role="button" title="Copy">√</span></li>
+                <li><code>\smallsetminus</code><span class="sym" tabindex="0" role="button" title="Copy">∖</span></li>
+                <li><code>\spadesuit</code><span class="sym" tabindex="0" role="button" title="Copy">♠</span></li>
+                <li><code>\heartsuit</code><span class="sym" tabindex="0" role="button" title="Copy">♡</span></li>
+                <li><code>\diamondsuit</code><span class="sym" tabindex="0" role="button" title="Copy">♢</span></li>
+                <li><code>\clubsuit</code><span class="sym" tabindex="0" role="button" title="Copy">♣</span></li>
+                <li><code>\circledast</code><span class="sym" tabindex="0" role="button" title="Copy">⊛</span></li>
+                <li><code>\leftthreetimes</code><span class="sym" tabindex="0" role="button" title="Copy">⋋</span></li>
+                <li><code>\rightthreetimes</code><span class="sym" tabindex="0" role="button" title="Copy">⋌</span></li>
+                <li><code>\preccurlyeq</code><span class="sym" tabindex="0" role="button" title="Copy">≼</span></li>
+                <li><code>\succcurlyeq</code><span class="sym" tabindex="0" role="button" title="Copy">≽</span></li>
+                <li><code>\vartriangleleft</code><span class="sym" tabindex="0" role="button" title="Copy">⊲</span></li>
+                <li><code>\lhd</code><span class="sym" tabindex="0" role="button" title="Copy">⊲</span></li>
+                <li><code>\vartriangleright</code><span class="sym" tabindex="0" role="button" title="Copy">⊳</span></li>
+                <li><code>\rhd</code><span class="sym" tabindex="0" role="button" title="Copy">⊳</span></li>
+                <li><code>\unlhd</code><span class="sym" tabindex="0" role="button" title="Copy">⊴</span></li>
+                <li><code>\unrhd</code><span class="sym" tabindex="0" role="button" title="Copy">⊵</span></li>
+                <li><code>\shortparallel</code><span class="sym" tabindex="0" role="button" title="Copy">∥</span></li>
+                <li><code>\nshortmid</code><span class="sym" tabindex="0" role="button" title="Copy">∤</span></li>
+                <li><code>\nshortparallel</code><span class="sym" tabindex="0" role="button" title="Copy">∦</span></li>
+                <li><code>\thicksim</code><span class="sym" tabindex="0" role="button" title="Copy">∼</span></li>
+                <li><code>\thickapprox</code><span class="sym" tabindex="0" role="button" title="Copy">≈</span></li>
+                <li><code>\varpropto</code><span class="sym" tabindex="0" role="button" title="Copy">∝</span></li>
+                <li><code>\restriction</code><span class="sym" tabindex="0" role="button" title="Copy">↾</span></li>
+                <li><code>\doublecap</code><span class="sym" tabindex="0" role="button" title="Copy">⋒</span></li>
+                <li><code>\doublecup</code><span class="sym" tabindex="0" role="button" title="Copy">⋓</span></li>
+                <li><code>\llless</code><span class="sym" tabindex="0" role="button" title="Copy">⋘</span></li>
+                <li><code>\gggtr</code><span class="sym" tabindex="0" role="button" title="Copy">⋙</span></li>
+                <li><code>\lvertneqq</code><span class="sym" tabindex="0" role="button" title="Copy">≨</span></li>
+                <li><code>\gvertneqq</code><span class="sym" tabindex="0" role="button" title="Copy">≩</span></li>
+                <li><code>\nleqq</code><span class="sym" tabindex="0" role="button" title="Copy">≰</span></li>
+                <li><code>\ngeqq</code><span class="sym" tabindex="0" role="button" title="Copy">≱</span></li>
+                <li><code>\nleqslant</code><span class="sym" tabindex="0" role="button" title="Copy">⪇</span></li>
+                <li><code>\ngeqslant</code><span class="sym" tabindex="0" role="button" title="Copy">⪈</span></li>
+                <li><code>\npreceq</code><span class="sym" tabindex="0" role="button" title="Copy">⋠</span></li>
+                <li><code>\nsucceq</code><span class="sym" tabindex="0" role="button" title="Copy">⋡</span></li>
+                <li><code>\smallsmile</code><span class="sym" tabindex="0" role="button" title="Copy">⌣</span></li>
+                <li><code>\smallfrown</code><span class="sym" tabindex="0" role="button" title="Copy">⌢</span></li>
+                <li><code>\doteqdot</code><span class="sym" tabindex="0" role="button" title="Copy">≑</span></li>
+                <li><code>\centerdot</code><span class="sym" tabindex="0" role="button" title="Copy">·</span></li>
+                <li><code>\daleth</code><span class="sym" tabindex="0" role="button" title="Copy">ℸ</span></li>
+                <li><code>\mathsection</code><span class="sym" tabindex="0" role="button" title="Copy">§</span></li>
+                <li><code>\mathparagraph</code><span class="sym" tabindex="0" role="button" title="Copy">¶</span></li>
+                <li><code>\mathsterling</code><span class="sym" tabindex="0" role="button" title="Copy">£</span></li>
+                <li><code>\mathdollar</code><span class="sym" tabindex="0" role="button" title="Copy">$</span></li>
+                <li><code>\dots</code><span class="sym" tabindex="0" role="button" title="Copy">…</span></li>
+                <li><code>\mathellipsis</code><span class="sym" tabindex="0" role="button" title="Copy">…</span></li>
+                <li><code>\iddots</code><span class="sym" tabindex="0" role="button" title="Copy">⋰</span></li>
+                <li><code>\adots</code><span class="sym" tabindex="0" role="button" title="Copy">⋰</span></li>
+                <li><code>\Box</code><span class="sym" tabindex="0" role="button" title="Copy">□</span></li>
+                <li><code>\widehat{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → 𝐴̂</span></li>
+                <li><code>\widetilde{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → 𝐴̃</span></li>
+                <li><code>\overrightarrow{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → 𝐴⃗</span></li>
+                <li><code>\mathring{}</code><span class="sym" tabindex="0" role="button" title="Copy">A → 𝐴̊</span></li>
+                <li><code>\,</code><span class="sym" tabindex="0" role="button" title="Copy">a thin space</span></li>
                 <li><code>\:</code><span class="sym" tabindex="0" role="button" title="Copy">1 space</span></li>
                 <li><code>\;</code><span class="sym" tabindex="0" role="button" title="Copy">2 spaces</span></li>
                 <li><code>\quad</code><span class="sym" tabindex="0" role="button" title="Copy">3 spaces</span></li>
@@ -1133,7 +1373,7 @@
                 <li><code>\r</code><span class="sym" tabindex="0" role="button" title="Copy">a → å</span></li>
                 <li><code>\u</code><span class="sym" tabindex="0" role="button" title="Copy">a → ă</span></li>
                 <li><code>\v</code><span class="sym" tabindex="0" role="button" title="Copy">a → ǎ</span></li>
-                <li><code>\today</code><span class="sym" tabindex="0" role="button" title="Copy">October 22, 2026</span></li>
+                <li><code>\today</code><span class="sym" tabindex="0" role="button" title="Copy">December 27, 2026</span></li>
             </ul>
         </section>
 
