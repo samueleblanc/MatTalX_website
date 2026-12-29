@@ -11,8 +11,8 @@
 ## Use MatTalX
 
 Versions:
-* <a href="https://chrome.google.com/webstore/detail/mattalx-write-math-symbol/jllceliamggkpffccbefpefgmcigaglb" target="_blank">Chrome</a>
-* <a href="https://addons.mozilla.org/firefox/addon/mattalx-write-math-symbols/" target="_blank">Firefox</a>
+* <a href="https://chromewebstore.google.com/detail/mattalx-latex-to-unicode/jllceliamggkpffccbefpefgmcigaglb" target="_blank">Chrome</a>
+* <a href="https://addons.mozilla.org/firefox/addon/mattalx-latex-unicode-math/" target="_blank">Firefox</a>
 * <a href="https://microsoftedge.microsoft.com/addons/detail/mattalx-latex-to-unicod/kpkhggbecnllinjfjmcfegalombhkdmc" target="_blank">Edge</a>
 * <a href="https://mattalx.org/web-version/">Web version</a>
 
