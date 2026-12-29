@@ -23,7 +23,7 @@ import { everyCommand } from "../js/completion.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
-const VERSION = "3.2.0";
+const VERSION = "3.2.1";
 
 /* ---------- what a command gives, straight from the suggestion box ---------- */
 
